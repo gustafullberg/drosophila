@@ -96,24 +96,17 @@ eval_param_t param =
         .bishop  = {  0,  0,  0,  5,  5 },
         .rook    = {  0,  1,  0, -2,  5 },
     },
-    .pressure = {
-        .knight  = {  0,  3,  5,  3,  3,  0,  0,  0 },
-        .bishop  = {  0,  0,  2,  1,  1,  0,  2,  1 },
-        .rook    = {  0,  7,  5,  4,  4,  1,  1,  2 },
-        .queen   = {  0, 15, 14,  6,  2,  1,  0,  0 },
-        .scaling_midgame= {  0, 10, 26, 39, 55 },
-    },
     .positional = {
         .pawn_guards_minor             = 1,
         .pawn_guards_pawn              = 1,
         .pawn_shield_1                 = 4,
         .pawn_shield_2                 = 1,
-        .pawn_passed_o                 = 11,
-        .pawn_passed_e                 = 10,
-        .pawn_passed_dist_kings_diff_e = 7,
+        .pawn_passed_o                 = 4,
+        .pawn_passed_e                 = 4,
+        .pawn_passed_dist_kings_diff_e = 1,
         .pawn_passed_dist_own_king_e   = 1,
-        .pawn_passed_unblocked         = 10,
-        .pawn_passed_unreachable_e     = 19,
+        .pawn_passed_unblocked         = 1,
+        .pawn_passed_unreachable_e     = 1,
         .pawn_isolated_o               = -3,
         .pawn_isolated_e               = -3,
         .knight_reduction              = 2,
@@ -124,7 +117,6 @@ eval_param_t param =
         .rook_rearmost_pawn_o          = -1,
         .rook_rearmost_pawn_e          = 2,
         .tempo                         = 1,
-        .pawn_passed_scaling = {  0, 13, 28, 63, 115, 177, 255,  0 },
     }
 };
 
@@ -234,13 +226,8 @@ short EVAL_evaluate_board(const chess_state_t *s)
 
     /* Kings */
     int king_pos[NUM_COLORS];
-    bitboard_t king_zone[NUM_COLORS];
     king_pos[WHITE] = BITBOARD_find_bit(s->bitboard[WHITE_PIECES + KING]);
     king_pos[BLACK] = BITBOARD_find_bit(s->bitboard[BLACK_PIECES + KING]);
-    king_zone[WHITE] = bitboard_king[king_pos[WHITE]];
-    king_zone[WHITE] |= king_zone[WHITE] << 8;
-    king_zone[BLACK] = bitboard_king[king_pos[BLACK]];
-    king_zone[BLACK] |= king_zone[BLACK] >> 8;
 
     for(int color = WHITE; color <= BLACK; color++) {
         int pos_mask = color * 0x38;
@@ -250,8 +237,6 @@ short EVAL_evaluate_board(const chess_state_t *s)
         bitboard_t opp_pieces = opp[ALL];
         bitboard_t diagonal_sliders = own[BISHOP] | own[QUEEN];
         bitboard_t straight_sliders = own[ROOK] | own[QUEEN];
-        int num_king_attackers = 0;
-        int king_pressure = 0;
 
         /* Pawns */
         pieces = own[PAWN];
@@ -290,10 +275,8 @@ short EVAL_evaluate_board(const chess_state_t *s)
                     bonus_e += param.positional.pawn_passed_unreachable_e * (dist_prom < dist_prom_opp_king);
                 }
 
-                /* Scale bonus with rank */
-                int scale_factor = param.positional.pawn_passed_scaling[rank];
-                positional_score_o[color] += (short)((int)bonus_o * scale_factor >> 8);
-                positional_score_e[color] += (short)((int)bonus_e * scale_factor >> 8);
+                positional_score_o[color] += (short)bonus_o;
+                positional_score_e[color] += (short)bonus_e;
             }
 
             /* Isolated pawn */
@@ -311,7 +294,7 @@ short EVAL_evaluate_board(const chess_state_t *s)
         while(pieces) {
             int pos = BITBOARD_find_bit(pieces);
             pos_bitboard = BITBOARD_POSITION(pos);
-            material_score[color] += KNIGHT_VALUE - (8 - num_opp_pawns) * param.positional.knight_reduction;
+            positional_score[color] += KNIGHT_VALUE - (8 - num_opp_pawns) * param.positional.knight_reduction;
             positional_score[color] += param.psq.knight[pos^pos_mask];
             bitboard_t mobility_moves = bitboard_knight[pos] & ~(own_pieces | pawnAttacks[color^1]);
             int piece_mobility = BITBOARD_count_bits(mobility_moves);
@@ -319,10 +302,6 @@ short EVAL_evaluate_board(const chess_state_t *s)
             positional_score_o[color] += (pos_bitboard & pawnAttacks[color]) ? param.positional.pawn_guards_minor : 0; /* Guarded by pawn */
             for(int type = PAWN; type <= QUEEN; type++) {
                 positional_score[color] += param.threat.knight[type] * BITBOARD_count_bits(bitboard_knight[pos] & opp[type]);
-            }
-            if(mobility_moves & king_zone[color^1]) {
-                king_pressure += param.pressure.knight[(int)distance[king_pos[color^1]][pos]];
-                ++num_king_attackers;
             }
             pieces ^= pos_bitboard;
         }
@@ -347,10 +326,6 @@ short EVAL_evaluate_board(const chess_state_t *s)
             for(int type = PAWN; type <= QUEEN; type++) {
                 positional_score[color] += param.threat.bishop[type] * BITBOARD_count_bits(captures & opp[type]);
             }
-            if(mobility_moves & king_zone[color^1]) {
-                king_pressure += param.pressure.bishop[(int)distance[king_pos[color^1]][pos]];
-                ++num_king_attackers;
-            }
             pieces ^= pos_bitboard;
         }
 
@@ -369,10 +344,6 @@ short EVAL_evaluate_board(const chess_state_t *s)
             positional_score_e[color] += param.mobility.rook_e[piece_mobility];
             for(int type = PAWN; type <= QUEEN; type++) {
                 positional_score[color] += param.threat.rook[type] * BITBOARD_count_bits(captures & opp[type]);
-            }
-            if(mobility_moves & king_zone[color^1]) {
-                king_pressure += param.pressure.rook[(int)distance[king_pos[color^1]][pos]];
-                ++num_king_attackers;
             }
 
             /* Check for (half-)open files */
@@ -411,19 +382,12 @@ short EVAL_evaluate_board(const chess_state_t *s)
             int piece_mobility = BITBOARD_count_bits(mobility_moves);
             positional_score_o[color] += param.mobility.queen_o[piece_mobility];
             positional_score_e[color] += param.mobility.queen_e[piece_mobility];
-            if(mobility_moves & king_zone[color^1]) {
-                king_pressure += param.pressure.queen[(int)distance[king_pos[color^1]][pos]];
-                ++num_king_attackers;
-            }
             pieces ^= BITBOARD_POSITION(pos);
         }
 
         /* King */
         positional_score_o[color] += param.psq.king_midgame[king_pos[color]^pos_mask];
         positional_score_e[color] += param.psq.king_endgame[king_pos[color]^pos_mask];
-
-        if(num_king_attackers > 4) num_king_attackers = 4;
-        positional_score_o[color] += king_pressure * param.pressure.scaling_midgame[num_king_attackers] >> 4;
     }
 
     short score = 0;

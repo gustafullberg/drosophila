@@ -273,13 +273,6 @@ void print_params()
     print_mob("bishop", param.threat.bishop, sizeof(param.threat.bishop));
     print_mob("rook", param.threat.rook, sizeof(param.threat.rook));
     printf("    },\n");
-    printf("    .pressure = {\n");
-    print_mob("knight", param.pressure.knight, sizeof(param.pressure.knight));
-    print_mob("bishop", param.pressure.bishop, sizeof(param.pressure.bishop));
-    print_mob("rook", param.pressure.rook, sizeof(param.pressure.rook));
-    print_mob("queen", param.pressure.queen, sizeof(param.pressure.queen));
-    print_mob("scaling_midgame", param.pressure.scaling_midgame, sizeof(param.pressure.scaling_midgame));
-    printf("    },\n");
     printf("    .positional = {\n");
     printf("        .pawn_guards_minor             = %d,\n", param.positional.pawn_guards_minor);
     printf("        .pawn_guards_pawn              = %d,\n", param.positional.pawn_guards_pawn);
@@ -301,7 +294,6 @@ void print_params()
     printf("        .rook_rearmost_pawn_o          = %d,\n", param.positional.rook_rearmost_pawn_o);
     printf("        .rook_rearmost_pawn_e          = %d,\n", param.positional.rook_rearmost_pawn_e);
     printf("        .tempo                         = %d,\n", param.positional.tempo);
-    print_mob("pawn_passed_scaling ", param.positional.pawn_passed_scaling, sizeof(param.positional.pawn_passed_scaling));
     printf("    }\n");
     printf("};\n");
     fflush(stdout);

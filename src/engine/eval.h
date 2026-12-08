@@ -38,13 +38,6 @@ typedef struct {
         int rook[5];
     } threat;
     struct {
-        int knight[8];
-        int bishop[8];
-        int rook[8];
-        int queen[8];
-        int scaling_midgame[5];
-    } pressure;
-    struct {
         int pawn_guards_minor;
         int pawn_guards_pawn;
         int pawn_shield_1;
@@ -65,7 +58,6 @@ typedef struct {
         int rook_rearmost_pawn_o;
         int rook_rearmost_pawn_e;
         int tempo;
-        int pawn_passed_scaling[8];
     } positional;
 } eval_param_t;
 
