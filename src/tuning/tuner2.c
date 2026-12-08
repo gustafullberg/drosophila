@@ -388,6 +388,20 @@ void parse_games(FILE *f) {
             short score = EVAL_evaluate_board(state);
             if(score != quiescence_score) continue;
 
+            eval_trace_t trace;
+            short trace_score = EVAL_evaluate_board_trace(state, &trace);
+
+            double dot = trace.base_score;
+            const int *p = (const int *)&param;
+            for(int i = 0; i < trace.num_terms; i++) {
+                dot += trace.terms[i].coeff * (double)p[trace.terms[i].idx];
+            }
+
+            if(fabs(dot - trace_score) > 1.0) {
+                printf("Trace mismatch! eval=%d dot=%f\n", trace_score, dot);
+                exit(1);
+            }
+
             if(half_moves % 2 == 1) score = -score; /* Invert score for black */
 
             // TODO.

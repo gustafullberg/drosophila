@@ -62,14 +62,24 @@ typedef struct {
 } eval_param_t;
 
 #define NUM_EVAL_PARAM (sizeof(eval_param_t) / sizeof(int))
+#define EVAL_MAX_TRACE_TERMS 128
 
 typedef struct {
-    
+    short idx;
+    double coeff;
+} eval_trace_term_t;
+
+typedef struct {
+    double base_score;
+    int num_terms;
+    eval_trace_term_t terms[EVAL_MAX_TRACE_TERMS];
 } eval_trace_t;
 
 void  EVAL_pawn_types(const chess_state_t *s, bitboard_t attack[NUM_COLORS], bitboard_t *passedPawns, bitboard_t *isolatedPawns);
 short EVAL_evaluate_board(const chess_state_t *s);
 int   EVAL_position_is_attacked(const chess_state_t *s, const int color, const int pos);
 int   EVAL_draw(const chess_state_t *s);
+
+short EVAL_evaluate_board_trace(const chess_state_t *s, eval_trace_t *trace);
 
 #endif

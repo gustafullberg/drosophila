@@ -548,6 +548,23 @@ short EVAL_evaluate_board(const chess_state_t *s) {
 
 short EVAL_evaluate_board_trace(const chess_state_t *s, eval_trace_t *trace) {
     trace_accum_t acc = {0};
-    short score = EVAL_evaluate_board_impl(s, &acc);
+    double score = EVAL_evaluate_board_impl(s, &acc);
+
+    float phase = acc.game_progress / 256.0f;
+    float player = (float)sign[s->player];
+
+    trace->base_score = player * (double)acc.base_score;
+    trace->num_terms = 0;
+
+    for(int i = 0; i < NUM_EVAL_PARAM; ++i) {
+        if(acc.c[i] == 0 && acc.c_o[i] == 0 && acc.c_e[i] == 0) continue;
+        double coeff = player * (acc.c[i] + phase * acc.c_o[i] + (1.0 - phase) * acc.c_e[i]);
+        if(coeff != 0.0) {
+            trace->terms[trace->num_terms].idx = i;
+            trace->terms[trace->num_terms].coeff = coeff;
+            trace->num_terms++;
+        }
+    }
+
     return score;
 }
