@@ -61,6 +61,8 @@ typedef struct {
     } positional;
 } eval_param_t;
 
+#define NUM_EVAL_PARAM (sizeof(eval_param_t) / sizeof(int))
+
 typedef struct {
     
 } eval_trace_t;

@@ -60,7 +60,7 @@ typedef uint32_t move_t;
 
 
 /* Type describing the state of the game */
-typedef struct chess_state_t {
+typedef struct chess_state {
     bitboard_t    bitboard[NUM_COLORS*NUM_TYPES+1];
     bitboard_t    hash;
     move_t        last_move;

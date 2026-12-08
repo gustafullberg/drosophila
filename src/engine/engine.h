@@ -29,4 +29,6 @@ void ENGINE_resize_hashtable(engine_state_t *state, const int size_mb);
 int  ENGINE_set_board(engine_state_t *state, const char *fen);
 int  ENGINE_playing_side(engine_state_t *state);
 
+typedef struct chess_state chess_state_t;
+const chess_state_t *ENGINE_get_internal_state(engine_state_t *state);
 #endif

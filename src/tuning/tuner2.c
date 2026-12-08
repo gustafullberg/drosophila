@@ -298,6 +298,111 @@ void print_params()
     printf("};\n");
     fflush(stdout);
 }
+
+void parse_games(FILE *f) {
+    /* File size */
+    fseek(f, 0, SEEK_END);
+    long file_size = ftell(f);
+    fseek(f, 0, SEEK_SET);
+
+    /* Read and close file */
+    char *buf = malloc(file_size + 1);
+    fread(buf, 1, file_size, f);
+    fclose(f);
+    buf[file_size] = '\0';
+    
+    engine_state_t *engine;
+    ENGINE_create(&engine);
+
+    char game[1024*100];
+    const char *game_end = buf;
+    const char *game_start;
+    int game_number = 0;
+    do {
+        /* Find start of game */
+        game_start = strstr(game_end, "\n\n");
+        if(!game_start) break;
+        game_start += 2;
+
+        /* Find end of game */
+        game_end = strstr(game_start, "\n\n") + 2;
+
+        ENGINE_reset(engine);
+
+        /* Game result */
+        float result;
+        if(game_end[-3] == '0') result = 1.0f;
+        else if(game_end[-3] == '1') result = 0.0f;
+        else if(game_end[-3] == '2') result = 0.5f;
+        else {
+            fprintf(stderr, "Error: Could not parse file\n");
+            exit(1);
+        }
+
+        int game_len = game_end - game_start;
+        strncpy(game, game_start, game_len);
+        game[game_len] = '\0';
+        if(game_end - game_start - 2 > sizeof(game) ) {
+            fprintf(stderr, "\ntoo small game buffer\n");
+            exit(1);
+        }
+
+        ++game_number;
+        //printf("Game: %d\n", game_number);
+
+        /* Parse game */
+        char *s = game;
+        char *t;
+        int comment = 0;
+        int half_moves = 0;
+        char *save_ptr;
+        while((t = strtok_r(s, " \n", &save_ptr))) {
+            s = NULL;
+            int len = strlen(t);
+            if(len == 0) continue;
+            if(t[0] == '{') {
+                comment = 1;
+            }
+            if(t[len-1] == '}') {
+                comment = 0;
+                continue;
+            }
+            if(comment) continue;
+
+            if(t[0] >= '0' && t[0] <= '9') continue;
+
+            int r = ENGINE_apply_move_san(engine, t);
+            if(r == ENGINE_RESULT_ILLEGAL_MOVE) {
+                fprintf(stderr, "\nInvalid move \"%s\"\n", t);
+                exit(1);
+            }
+
+            half_moves++;
+            if(half_moves < 20) continue;
+
+            /* Evaluate position */
+            const chess_state_t *state = ENGINE_get_internal_state(engine);
+            if(SEARCH_is_check(state, state->player) || EVAL_draw(state)) continue;
+            int pos_from, pos_to, promotion_type;
+            short quiescence_score = ENGINE_search(engine, 1, 3600*1000, 0, 0, &pos_from, &pos_to, &promotion_type);
+            short score = EVAL_evaluate_board(state);
+            if(score != quiescence_score) continue;
+
+            if(half_moves % 2 == 1) score = -score; /* Invert score for black */
+
+            // TODO.
+
+            //arg->num_positions++;
+
+            //float e2 = error(result, score);
+            //arg->error += e2;
+        }
+    } while(1);
+
+    ENGINE_destroy(engine);
+    free(buf);
+}
+
 int main(int argc, char **argv)
 {
     if(argc < 2) {
@@ -311,64 +416,9 @@ int main(int argc, char **argv)
         return 2;
     }
 
-    /* File size */
-    fseek(f, 0, SEEK_END);
-    long file_size = ftell(f);
-    fseek(f, 0, SEEK_SET);
 
-    /* Read and close file */
-    char *buf = malloc(file_size);
-    fread(buf, 1, file_size, f);
-    fclose(f);
+    parse_games(f);
 
-    float mse_initial = run_test(buf);
-    float mse_start = mse_initial;
-    float mse_best = mse_start;
-    fprintf(stderr, "Initial => %f\n", mse_initial);
-
-    for(int iter = 0; iter < 10; iter++) {
-#if 0
-        fprintf(stderr, "Optimizing mobility\n");
-        mse_best = tune_array(buf, (int*)&param.mobility, sizeof(param.mobility)/sizeof(int), mse_best, -10, 10);
-#endif
-#if 1
-        fprintf(stderr, "Optimizing threat\n");
-        mse_best = tune_array(buf, (int*)&param.threat, sizeof(param.threat)/sizeof(int), mse_best, -10, 10);
-#endif
-#if 0
-        fprintf(stderr, "Optimizing king pressure\n");
-        mse_best = tune_array(buf, (int*)&param.pressure.knight, sizeof(param.pressure.knight)/sizeof(int), mse_best, 0, 15);
-        mse_best = tune_array(buf, (int*)&param.pressure.bishop, sizeof(param.pressure.bishop)/sizeof(int), mse_best, 0, 15);
-        mse_best = tune_array(buf, (int*)&param.pressure.rook, sizeof(param.pressure.rook)/sizeof(int), mse_best, 0, 15);
-        mse_best = tune_array(buf, (int*)&param.pressure.queen, sizeof(param.pressure.queen)/sizeof(int), mse_best, 0, 15);
-        mse_best = tune_array(buf, (int*)&param.pressure.scaling_midgame, sizeof(param.pressure.scaling_midgame)/sizeof(int), mse_best, 0, 64);
-#endif
-#if 0
-        fprintf(stderr, "Optimizing positional parameters\n");
-        mse_best = tune_array(buf, (int*)&param.positional, sizeof(param.positional)/sizeof(int), mse_best, -25, 300);
-#endif
-#if 0
-        fprintf(stderr, "Optimizing PSQ pawn\n");
-        mse_best = tune_array(buf, param.psq.pawn, 64, mse_best, -10, 20);
-        fprintf(stderr, "Optimizing PSQ knight\n");
-        mse_best = tune_array(buf, param.psq.knight, 64, mse_best, -10, 10);
-        fprintf(stderr, "Optimizing PSQ bishop\n");
-        mse_best = tune_array(buf, param.psq.bishop, 64, mse_best, -10, 10);
-        fprintf(stderr, "Optimizing PSQ rook\n");
-        mse_best = tune_array(buf, param.psq.rook, 64, mse_best, -10, 10);
-        fprintf(stderr, "Optimizing PSQ queen\n");
-        mse_best = tune_array(buf, param.psq.queen, 64, mse_best, -10, 10);
-        fprintf(stderr, "Optimizing PSQ king_midgame\n");
-        mse_best = tune_array(buf, param.psq.king_midgame, 64, mse_best, -10, 10);
-        fprintf(stderr, "Optimizing PSQ king_endgame\n");
-        mse_best = tune_array(buf, param.psq.king_endgame, 64, mse_best, -10, 10);
-#endif
-        print_params();
-        fprintf(stderr, "\nMSE reduction in iteration %d: %f. Total reduction: %f.\n\n", iter, mse_start - mse_best, mse_initial - mse_best);
-        if(mse_best >= mse_start) break;
-        mse_start = mse_best;
-    }
-    free(buf);
 
     return 0;
 }
