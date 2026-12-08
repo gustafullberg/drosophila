@@ -2,46 +2,218 @@
 #include <stdlib.h>
 #include <string.h>
 #include <math.h>
+#include "bitboard.h"
+#include "defines.h"
 #include "engine.h"
 #include "state.h"
 #include "search.h"
 #include "thread.h"
 #include "eval.h"
+#include "fen.h"
 
 #define NUM_THREADS 16
 
-extern eval_param_t param;
-
-float sigmoid(float x)
-{
-    const float K = 5.0f / 400.0f;
-    return 1.0f / (1.0f + powf(10.0f, -K * x));
-}
-
-float error(float result, float score)
-{
-    float e = result - sigmoid(score);
-    return e*e;
-}
+typedef struct {
+    float target;
+    float base_score;
+    int term_offset;
+    int num_terms;
+} trace_pos_t;
 
 typedef struct {
-    int index;
-    const char *buf;
-    float error;
-    int num_positions;
-} thread_arg_t;
+    trace_pos_t *pos;
+    int num_pos;
+    int pos_size;
 
-void* worker_thread(void *_arg)
-{
-    thread_arg_t *arg = (thread_arg_t*)_arg;
-    arg->error = 0;
-    arg->num_positions = 0;
+    eval_trace_term_t *terms;
+    int num_terms;
+    int terms_size;
+} dataset_t;
 
+extern eval_param_t param;
+
+void dataset_add(dataset_t *d, const eval_trace_t *trace, float target) {
+    if(d->num_pos == d->pos_size) {
+        // Allocate more memory for positions.
+        d->pos_size = d->pos_size ? d->pos_size * 2 : 1024;
+        d->pos = realloc(d->pos, d->pos_size * sizeof(trace_pos_t));
+    }
+
+    if(d->num_terms + trace->num_terms > d->terms_size) {
+        // Allocate more memory for terms.
+        d->terms_size = d->terms_size ? d->terms_size * 2 : 1024;
+        d->terms = realloc(d->terms, d->terms_size * sizeof(eval_trace_term_t));
+    }
+
+    trace_pos_t *p = &d->pos[d->num_pos++];
+    p->target = target;
+    p->base_score = trace->base_score;
+    p->term_offset = d->num_terms;
+    p->num_terms = trace->num_terms;
+    for(int i = 0; i < trace->num_terms; i++) {
+        d->terms[d->num_terms++] = trace->terms[i];
+    }
+}
+
+double eval_position(const dataset_t *d, int index, const double *w) {
+    const trace_pos_t *p = &d->pos[index];
+    double score = p->base_score;
+    for(int i = 0; i < p->num_terms; i++) {
+        eval_trace_term_t t = d->terms[p->term_offset + i];
+        score += t.coeff * w[t.idx];
+    }
+    return score;
+}
+
+double eval_loss(const dataset_t *d, const double *w, double K) {
+    double loss = 0.0;
+    for(int i = 0; i < d->num_pos; i++) {
+        double score = eval_position(d, i, w);
+        double pred = 1.0 / (1.0 + exp(-K * score));
+        const double epsilon = 1e-12;
+        if(pred < epsilon) pred = epsilon;
+        if(pred > 1 - epsilon) pred = 1 - epsilon;
+        double target = d->pos[i].target;
+        loss -= target * log(pred) + (1.0 - target) * log(1.0 - pred);
+    }
+
+    return loss / d->num_pos;
+}
+
+double find_k(const dataset_t *d, const double *w) {
+    double lo = 0.005;
+    double hi = 0.2;
+    const double phi = 0.6180339887498949;
+    double x1 = hi - phi * (hi - lo);
+    double x2 = lo + phi * (hi - lo);
+    double f1 = eval_loss(d, w, x1);
+    double f2 = eval_loss(d, w, x2);
+
+    for(int i = 0; i < 30; i++) {
+        if(f1 < f2) {
+            hi = x2;
+            x2 = x1;
+            f2 = f1;
+            x1 = hi - phi * (hi - lo);
+            f1 = eval_loss(d, w, x1);
+        } else {
+            lo = x1;
+            x1 = x2;
+            f1 = f2;
+            x2 = lo + phi * (hi - lo);
+            f2 = eval_loss(d, w, x2);
+        }
+    }
+
+    return 0.5 * (lo + hi);
+}
+
+/* Full-batch Adam. */
+void train(const dataset_t *data_train, const dataset_t *data_validation) {
+    double w[NUM_EVAL_PARAM];
+    double best_w[NUM_EVAL_PARAM];
+    double m[NUM_EVAL_PARAM] = {0};
+    double v[NUM_EVAL_PARAM] = {0};
+    double grad[NUM_EVAL_PARAM];
+
+    /* Initialize from integer parameter. */
+    {
+        const int *p = (const int*)&param;
+        for(int i = 0; i < NUM_EVAL_PARAM; i++) w[i] = p[i];
+    }
+
+    double K = find_k(data_validation, w);
+    memset(w, 0, sizeof(w));
+    double best_val = eval_loss(data_validation, w, K);
+    memcpy(best_w, w, sizeof(w));
+    fprintf(stderr, "K = %f, initial train = %f, initial validation = %f\n", K, eval_loss(data_train, w, K), best_val);
+
+    double lr = 0.2;
+    const double beta1 = 0.9;
+    const double beta2 = 0.999;
+    const double eps = 1e-8;
+    const double l2 = 1e-6;
+    const int max_epochs = 500;
+    double prev_train_loss = 1e9;
+
+    for(int epoch = 1; epoch <= max_epochs; epoch++) {
+        memset(grad, 0, sizeof(grad));
+        double train_loss = 0.0;
+
+        for(int i = 0; i < data_train->num_pos; i++) {
+            const trace_pos_t *pos = &data_train->pos[i];
+            const eval_trace_term_t *terms = &data_train->terms[pos->term_offset];
+
+            double score = pos->base_score;
+            for(int j = 0; j < pos->num_terms; j++) {
+                score += terms[j].coeff * w[terms[j].idx];
+            }
+            double pred = 1.0 / (1.0 + exp(-K * score));
+            double dLds = K * (pred - pos->target);
+
+            for(int j = 0; j < pos->num_terms; j++) {
+                grad[terms[j].idx] += dLds * terms[j].coeff;
+            }
+
+            const double epsilon = 1e-12;
+            if(pred < epsilon) pred = epsilon;
+            if(pred > 1 - epsilon) pred = 1 - epsilon;
+            train_loss -= pos->target * log(pred) + (1.0 - pos->target) * log(1.0 - pred);
+        }
+
+        train_loss /= data_train->num_pos;
+
+        double bc1 = 1.0 - pow(beta1, epoch);
+        double bc2 = 1.0 - pow(beta2, epoch);
+        for(int i = 0; i < NUM_EVAL_PARAM; i++) {
+            double g = grad[i] / data_train->num_pos + l2 * w[i];
+            m[i] = beta1 * m[i] + (1.0 - beta1) * g;
+            v[i] = beta2 * v[i] + (1.0 - beta2) * g * g;
+            double m_hat = m[i] / bc1;
+            double v_hat = v[i] / bc2;
+            w[i] -= lr * m_hat / (sqrt(v_hat) + eps);
+        }
+
+        lr *= 0.995;
+
+        double val_loss = eval_loss(data_validation, w, K);
+        if(val_loss < best_val) {
+            best_val = val_loss;
+            memcpy(best_w, w, sizeof(w));
+        }
+        fprintf(stderr, "Epoch %d, train = %f, validation = %f, best validation = %f, learning rate = %f\n", epoch, train_loss, val_loss, best_val, lr);
+    }
+
+    /* Round weights back to integers. */
+    {
+       int *p = (int*)&param;
+       double w_rounded[NUM_EVAL_PARAM];
+       for(int i = 0; i < NUM_EVAL_PARAM; i++) {
+           p[i] = llround(best_w[i]);
+           w_rounded[i] = p[i];
+       }
+
+       fprintf(stderr, "Quantized weight validation loss %f\n", eval_loss(data_validation, w_rounded, K));
+    }
+}
+
+void parse_pgn(FILE *f, dataset_t *data_train, dataset_t *data_validation) {
+    /* File size */
+    fseek(f, 0, SEEK_END);
+    long file_size = ftell(f);
+    fseek(f, 0, SEEK_SET);
+
+    /* Read and close file */
+    char *buf = malloc(file_size + 1);
+    fread(buf, 1, file_size, f);
+    fclose(f);
+    buf[file_size] = '\0';
+    
     engine_state_t *engine;
     ENGINE_create(&engine);
 
     char game[1024*100];
-    const char *game_end = arg->buf;
+    const char *game_end = buf;
     const char *game_start;
     int game_number = 0;
     do {
@@ -74,9 +246,7 @@ void* worker_thread(void *_arg)
         }
 
         ++game_number;
-        //if(game_number>1000) break;
-        if(game_number % NUM_THREADS != arg->index) continue;
-
+        //printf("Game: %d\n", game_number);
 
         /* Parse game */
         char *s = game;
@@ -109,107 +279,76 @@ void* worker_thread(void *_arg)
             if(half_moves < 20) continue;
 
             /* Evaluate position */
+            const chess_state_t *state = ENGINE_get_internal_state(engine);
+            if(SEARCH_is_check(state, state->player) || EVAL_draw(state)) continue;
             int pos_from, pos_to, promotion_type;
-            short score = ENGINE_search(engine, 1, 3600*1000, 0, 0, &pos_from, &pos_to, &promotion_type);
-            if(half_moves % 2 == 1) score = -score; /* Invert score for black */
+            short quiescence_score = ENGINE_search(engine, 1, 3600*1000, 0, 0, &pos_from, &pos_to, &promotion_type);
+            short score = EVAL_evaluate_board(state);
+            if(score != quiescence_score) continue;
 
-            arg->num_positions++;
+            eval_trace_t trace;
+            short trace_score = EVAL_evaluate_board_trace(state, &trace);
 
-            float e2 = error(result, score);
-            arg->error += e2;
+            double dot = trace.base_score;
+            const int *p = (const int *)&param;
+            for(int i = 0; i < trace.num_terms; i++) {
+                dot += trace.terms[i].coeff * (double)p[trace.terms[i].idx];
+            }
+
+            if(fabs(dot - trace_score) > 5.0) {
+                fprintf(stderr, "Trace mismatch! eval=%d dot=%f\n", trace_score, dot);
+                exit(1);
+            }
+
+            float target = half_moves % 2 == 0 ? result : 1.0f - result;
+
+            dataset_t *d = game_number % 10 == 0 ? data_validation : data_train;
+            dataset_add(d, &trace, target);
         }
     } while(1);
 
     ENGINE_destroy(engine);
-    return 0;
+    free(buf);
 }
 
-float run_test(const char *buf)
-{
-    thread_arg_t t_arg[NUM_THREADS];
-    thread_t t[NUM_THREADS];
+void parse_fen(FILE *f, dataset_t *data_train, dataset_t *data_validation) {
+    BITBOARD_init();
+    char *line = NULL;
+    size_t len = 0;
+    ssize_t read;
 
-    for(int i = 0; i < NUM_THREADS; i++) {
-        t_arg[i].index = i;
-        t_arg[i].buf = buf;
-        THREAD_create(&t[i], worker_thread, &t_arg[i]);
-    }
-
-    float e2_tot = 0.0f;
-    int num_pos = 0;
-    for(int i = 0; i < NUM_THREADS; i++) {
-        THREAD_join(t[i]);
-        e2_tot += t_arg[i].error;
-        num_pos += t_arg[i].num_positions;
-    }
-
-    float mse = sqrtf(e2_tot/num_pos);
-    return mse;
-}
-
-float optimize(const char *buf, int *x, int idx, float mse_start, int min, int max)
-{
-    int max_diff = 1;
-    int x_init = x[idx];
-    if(min < x_init - max_diff) min = x_init - max_diff;
-    if(max > x_init + max_diff) max = x_init + max_diff;
-
-    fprintf(stderr, "[%d] = %d=>%f", idx, x[idx], mse_start);
-    float mse_best = mse_start;
-
-    // Step upwards
-    while(x[idx] < max) {
-        x[idx]++;
-        float mse = run_test(buf);
-        fprintf(stderr, ", %d=>%f", x[idx], mse);
-        if(mse >= mse_best) {
-            x[idx]--;
-            break;
+    int counter = 0;
+    chess_state_t state;
+    while((read = getline(&line, &len, f)) != -1) {
+        int ok = FEN_read(&state, line);
+        if(!ok) {
+            fprintf(stderr, "Failed to parse FEN!\n");
+            exit(1);
         }
-        mse_best = mse;
-    }
 
-    if(mse_best < mse_start) {
-        fprintf(stderr, "  CHANGED from %d to %d - MSE %f\n", x_init, x[idx], mse_best);
-        return mse_best;
-    }
+        float result = (line[read - 5] - '0') + 0.1f * (line[read - 3] - '0');
 
-    // Step downwards
-    while(x[idx] > min) {
-        x[idx]--;
-        float mse = run_test(buf);
-        fprintf(stderr, ", %d=>%f", x[idx], mse);
-        if(mse >= mse_best) {
-            x[idx]++;
-            break;
+        eval_trace_t trace;
+        short trace_score = EVAL_evaluate_board_trace(&state, &trace);
+
+        double dot = trace.base_score;
+        const int *p = (const int *)&param;
+        for(int i = 0; i < trace.num_terms; i++) {
+            dot += trace.terms[i].coeff * (double)p[trace.terms[i].idx];
         }
-        mse_best = mse;
+
+        if(fabs(dot - trace_score) > 10.0) {
+            fprintf(stderr, "Trace mismatch! eval=%d dot=%f\n", trace_score, dot);
+            exit(1);
+        }
+
+        float target = state.player == 0 ? result : 1.0f - result;
+
+        dataset_t *d = counter % 10 == 0 ? data_validation : data_train;
+        dataset_add(d, &trace, target);
+
+        counter++;
     }
-
-    if(mse_best < mse_start) {
-        fprintf(stderr, "  CHANGED from %d to %d - MSE %f\n", x_init, x[idx], mse_best);
-    } else {
-        fprintf(stderr, "\n");
-    }
-    return mse_best;
-}
-
-float tune_array(const char *buf, int *x, int len, float mse, int min, int max)
-{
-    int *tuned = calloc(len, sizeof(int));
-    int num_left = len;
-    int idx;
-
-    while(num_left) {
-        do {
-            idx = rand() % len;
-        } while(tuned[idx] != 0);
-        num_left--;
-        tuned[idx] = 1;
-        mse = optimize(buf, x, idx, mse, min, max);
-    }
-
-    return mse;
 }
 
 void print_value(int val)
@@ -278,7 +417,6 @@ void print_params()
     print_mob("bishop", param.pressure.bishop, sizeof(param.pressure.bishop));
     print_mob("rook", param.pressure.rook, sizeof(param.pressure.rook));
     print_mob("queen", param.pressure.queen, sizeof(param.pressure.queen));
-    print_mob("scaling_midgame", param.pressure.scaling_midgame, sizeof(param.pressure.scaling_midgame));
     printf("    },\n");
     printf("    .positional = {\n");
     printf("        .pawn_guards_minor             = %d,\n", param.positional.pawn_guards_minor);
@@ -301,11 +439,11 @@ void print_params()
     printf("        .rook_rearmost_pawn_o          = %d,\n", param.positional.rook_rearmost_pawn_o);
     printf("        .rook_rearmost_pawn_e          = %d,\n", param.positional.rook_rearmost_pawn_e);
     printf("        .tempo                         = %d,\n", param.positional.tempo);
-    print_mob("pawn_passed_scaling ", param.positional.pawn_passed_scaling, sizeof(param.positional.pawn_passed_scaling));
     printf("    }\n");
     printf("};\n");
     fflush(stdout);
 }
+
 int main(int argc, char **argv)
 {
     if(argc < 2) {
@@ -319,64 +457,16 @@ int main(int argc, char **argv)
         return 2;
     }
 
-    /* File size */
-    fseek(f, 0, SEEK_END);
-    long file_size = ftell(f);
-    fseek(f, 0, SEEK_SET);
+    dataset_t data_train = {0};
+    dataset_t data_validation = {0};
 
-    /* Read and close file */
-    char *buf = malloc(file_size);
-    fread(buf, 1, file_size, f);
-    fclose(f);
+    fprintf(stderr, "Building datasets.\n");
+    //parse_pgn(f, &data_train, &data_validation);
+    parse_fen(f, &data_train, &data_validation);
 
-    float mse_initial = run_test(buf);
-    float mse_start = mse_initial;
-    float mse_best = mse_start;
-    fprintf(stderr, "Initial => %f\n", mse_initial);
+    train(&data_train, &data_validation);
 
-    for(int iter = 0; iter < 10; iter++) {
-#if 0
-        fprintf(stderr, "Optimizing mobility\n");
-        mse_best = tune_array(buf, (int*)&param.mobility, sizeof(param.mobility)/sizeof(int), mse_best, -10, 10);
-#endif
-#if 1
-        fprintf(stderr, "Optimizing threat\n");
-        mse_best = tune_array(buf, (int*)&param.threat, sizeof(param.threat)/sizeof(int), mse_best, -10, 10);
-#endif
-#if 0
-        fprintf(stderr, "Optimizing king pressure\n");
-        mse_best = tune_array(buf, (int*)&param.pressure.knight, sizeof(param.pressure.knight)/sizeof(int), mse_best, 0, 15);
-        mse_best = tune_array(buf, (int*)&param.pressure.bishop, sizeof(param.pressure.bishop)/sizeof(int), mse_best, 0, 15);
-        mse_best = tune_array(buf, (int*)&param.pressure.rook, sizeof(param.pressure.rook)/sizeof(int), mse_best, 0, 15);
-        mse_best = tune_array(buf, (int*)&param.pressure.queen, sizeof(param.pressure.queen)/sizeof(int), mse_best, 0, 15);
-        mse_best = tune_array(buf, (int*)&param.pressure.scaling_midgame, sizeof(param.pressure.scaling_midgame)/sizeof(int), mse_best, 0, 64);
-#endif
-#if 0
-        fprintf(stderr, "Optimizing positional parameters\n");
-        mse_best = tune_array(buf, (int*)&param.positional, sizeof(param.positional)/sizeof(int), mse_best, -25, 300);
-#endif
-#if 0
-        fprintf(stderr, "Optimizing PSQ pawn\n");
-        mse_best = tune_array(buf, param.psq.pawn, 64, mse_best, -10, 20);
-        fprintf(stderr, "Optimizing PSQ knight\n");
-        mse_best = tune_array(buf, param.psq.knight, 64, mse_best, -10, 10);
-        fprintf(stderr, "Optimizing PSQ bishop\n");
-        mse_best = tune_array(buf, param.psq.bishop, 64, mse_best, -10, 10);
-        fprintf(stderr, "Optimizing PSQ rook\n");
-        mse_best = tune_array(buf, param.psq.rook, 64, mse_best, -10, 10);
-        fprintf(stderr, "Optimizing PSQ queen\n");
-        mse_best = tune_array(buf, param.psq.queen, 64, mse_best, -10, 10);
-        fprintf(stderr, "Optimizing PSQ king_midgame\n");
-        mse_best = tune_array(buf, param.psq.king_midgame, 64, mse_best, -10, 10);
-        fprintf(stderr, "Optimizing PSQ king_endgame\n");
-        mse_best = tune_array(buf, param.psq.king_endgame, 64, mse_best, -10, 10);
-#endif
-        print_params();
-        fprintf(stderr, "\nMSE reduction in iteration %d: %f. Total reduction: %f.\n\n", iter, mse_start - mse_best, mse_initial - mse_best);
-        if(mse_best >= mse_start) break;
-        mse_start = mse_best;
-    }
-    free(buf);
+    print_params();
 
     return 0;
 }

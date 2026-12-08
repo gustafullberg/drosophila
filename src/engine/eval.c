@@ -1,4 +1,5 @@
 #include "eval.h"
+#include <stddef.h>
 #include "movegen.h"
 
 eval_param_t param =
@@ -7,126 +8,137 @@ eval_param_t param =
         .pawn =
         {
             0,  0,  0,  0,  0,  0,  0,  0,
-            0,  0,  0, -2, -2,  3,  2,  0,
-            1, -1,  0, -1,  0,  1,  0,  1,
-            1,  2,  1,  2,  2,  0,  1,  1,
-            2,  2,  2,  2,  2,  2,  2,  2,
-            5,  6,  6,  6,  6,  6,  6,  5,
-           10, 14, 14, 14, 14, 14, 14, 10,
+           -3, -3, -3, -3, -2, -1, -1, -4,
+           -4, -4, -4, -3, -2, -3, -2, -3,
+           -3, -3, -3, -2, -2, -2, -3, -3,
+           -1, -2, -2, -3, -1,  0, -1,  0,
+            2,  3,  3,  2,  3,  4,  4,  3,
+            2,  1,  4,  4,  3,  2,  1,  1,
             0,  0,  0,  0,  0,  0,  0,  0
         },
         .knight =
         {
-           -7, -1, -4, -1,  1,  2,  1, -5,
-           -4,  0, -2,  3,  4,  1,  2,  4,
-           -2,  0,  1,  4,  6,  3,  4, -1,
-            1,  4,  5,  3,  5,  4,  4,  1,
-            4,  6,  7,  7,  5,  8,  2,  4,
-            1,  4,  8,  8,  6,  7,  5,  1,
-           -2,  1,  3,  3,  3,  3,  1, -2,
-           -5, -2, -1,  1,  1, -1, -2, -5
+           -2, -4, -2, -1,  0, -1, -3, -1,
+           -3, -1, -1,  1,  1,  0, -1,  0,
+           -4, -2,  0,  2,  3,  1,  0, -1,
+           -1,  0,  3,  4,  4,  3,  2,  0,
+            0,  1,  3,  6,  4,  5,  2,  1,
+            0,  0,  3,  3,  3,  2,  0,  0,
+           -1, -1,  0,  0, -1,  1,  0, -1,
+           -5, -1, -1, -1,  0, -1, -1, -3
         },
         .bishop =
         {
-           -3, -3, -2, -4, -1, -1, -6, -5,
-           -3,  0, -1, -1,  0,  0,  4, -4,
-           -3,  0,  1,  2,  2,  1,  0,  1,
-           -3,  1,  3,  4,  4,  1,  0,  0,
-           -1,  1,  1,  4,  4,  1,  0, -1,
-           -2,  2,  4,  1,  2,  5,  2,  1,
-           -1, -1,  1,  1,  2,  1,  0, -6,
-           -2,  2, -2,  1,  0, -2, -2, -2
+           -1,  2,  0, -1, -1, -1,  0, -1,
+            0,  0,  1,  0,  1,  1,  4,  0,
+           -2,  0,  1,  1,  1,  1,  1,  0,
+           -1, -1,  0,  3,  3,  0,  0, -1,
+           -1,  0,  1,  3,  2,  1, -1, -1,
+            0,  0,  1,  1,  0,  1,  1,  0,
+           -2,  0, -1, -1, -1, -1, -1, -2,
+           -1,  0, -1, -1, -1, -1, -1, -1
         },
         .rook =
         {
-           -2, -1, -1, -1,  0,  0,  1,  0,
-           -3, -2, -2, -2, -2,  0, -1, -3,
-           -3, -3, -1, -2, -2, -2,  1, -2,
-            2,  2,  1,  0, -1,  0,  0, -1,
-            4,  3,  3,  2,  1,  0,  2,  1,
-            5,  4,  4,  4,  2,  4,  3,  2,
-            6,  5,  5,  5,  4,  3,  4,  5,
-            5,  6,  5,  3,  3,  4,  4,  4
+           -3, -2, -2, -1, -1, -1, -1, -3,
+           -2, -2, -1, -1, -1,  0,  0, -2,
+           -2, -1, -1, -1, -1, -1,  1, -1,
+            0,  0,  0,  0,  0, -1,  0,  0,
+            1,  1,  1,  1,  0,  0,  1,  1,
+            1,  1,  1,  0,  1,  1,  1,  1,
+            1,  2,  2,  1,  0,  1,  2,  2,
+            1,  1,  2,  1,  1,  1,  1,  1
         },
         .queen =
         {
-           -1, -2, -1,  2,  0, -6, -5, -4,
-            0,  2,  2,  2,  3,  1,  0, -3,
-           -2,  1,  3,  0,  3,  3,  6,  4,
-            0,  0,  0,  1,  0,  2,  4,  4,
-           -1,  0,  0,  0,  0,  3,  1,  0,
-           -2,  1,  1,  3,  4,  8,  4,  3,
-            0, -3,  3,  3,  1,  1,  6,  6,
-           -2,  3,  3,  3,  1,  2,  3,  4
+           -2, -3, -3, -2, -2, -3, -1, -1,
+           -1, -1,  0,  0,  1,  0,  0,  0,
+           -1,  0,  1,  0,  1,  1,  3,  1,
+           -1,  0,  0,  1,  2,  1,  2,  1,
+           -1,  0,  0,  0,  1,  1,  1,  1,
+           -1,  0,  1,  1,  1,  3,  1,  2,
+           -2, -2,  0,  0,  0,  1,  0,  2,
+           -3, -1,  0,  0,  0,  0,  0, -1
         },
         .king_midgame =
         {
-           -2,  7,  2, -6,  4, -6,  4,  1,
-            7,  3,  1,  0, -2, -1,  6,  5,
-            0,  2,  1, -5, -1,  1,  1, -1,
-           -5, -2, -6, -4, -2, -2, -2, -8,
-           -9, -6, -8, -6, -8, -5, -4, -6,
-           -8, -4, -4, -5, -4, -5, -5, -5,
-           -9, -6, -7, -5, -6, -7, -6, -8,
-          -10, -8, -8, -8, -7, -9, -9, -9
+            1,  5,  2, -6,  1, -7,  1,  0,
+            2,  2,  2,  0,  0,  1,  5,  5,
+            0,  0, -1, -1, -1, -1,  0, -2,
+            0,  0,  0, -1, -1, -1, -1, -1,
+            0,  0,  0,  0,  0,  0,  0,  0,
+            0,  0,  0,  0,  0,  0,  0,  0,
+            0,  0,  0,  0,  0,  0,  0,  0,
+            0,  0,  0,  0,  0,  0,  0,  0
         },
         .king_endgame =
         {
-          -10, -6, -6, -6, -6, -6, -6,-10,
-           -7, -5, -5, -5, -5, -5, -5, -7,
-           -7, -1,  0,  0,  0,  0, -1, -7,
-           -7,  1,  2,  2,  2,  2,  1, -7,
-           -4,  1,  2,  2,  2,  2,  1, -4,
-           -2,  1,  2,  2,  2,  2,  1, -2,
-           -2,  0,  0,  0,  0,  0,  0, -2,
-          -10, -4, -2, -2, -2, -2, -4,-10
+           -3, -4, -2, -3, -3, -3, -5, -7,
+           -1, -1, -1, -1, -1,  0,  0, -2,
+           -2, -1, -1,  0,  0,  0,  0, -2,
+           -1,  0,  1,  2,  2,  2,  0, -1,
+            0,  1,  2,  2,  3,  3,  3,  0,
+            0,  2,  2,  2,  3,  3,  3,  1,
+            0,  1,  1,  1,  1,  2,  2,  1,
+           -1,  0,  0,  0,  0,  0,  0,  0
         },
     },
     .mobility = {
-        .knight  = { -9, -7, -2,  0,  1,  2,  2,  4,  4 },
-        .bishop  = { -7, -6, -5, -3, -1,  0,  1,  2,  2,  2,  2,  2,  2,  2 },
-        .rook_o  = { -6, -3, -3, -3, -3, -2, -2, -1,  0,  2,  2,  2,  3,  2,  2 },
-        .rook_e  = { -6, -5, -2,  1,  4,  4,  6,  7,  8,  9, 10, 10, 10, 10, 10 },
-        .queen_o = { -5, -5, -5, -5, -2, -3, -3, -3, -3, -2, -2, -1,  1,  1,  2,  3,  3,  3,  3,  5,  5,  6,  6,  6,  7,  7,  7,  7 },
-        .queen_e = {-13,-13,-12,-10,-10, -9, -7, -4,  3,  3,  5,  7,  8,  8,  9, 10, 10, 10, 10, 14, 14, 14, 15, 15, 16, 16, 18, 18 },
+        .knight  = { -5, -3, -1,  1,  3,  4,  5,  5,  4 },
+        .bishop  = { -7, -5, -3, -1,  0,  1,  2,  2,  3,  3,  3,  2,  1,  0 },
+        .rook_o  = { -9, -7, -5, -4, -4, -5, -4, -3, -2, -1, -1,  0,  1,  1,  0 },
+        .rook_e  = { -1, -1, -1,  0,  1,  3,  3,  4,  5,  6,  6,  7,  7,  6,  7 },
+        .queen_o = {  0, -1, -3, -4, -4, -4, -4, -3, -3, -2, -2, -1, -1,  0,  0,  1,  1,  1,  1,  1,  2,  2,  1,  1,  0,  0,  0,  0 },
+        .queen_e = {  0,  0,  0,  0, -1, -1, -1, -1, -1, -1, -1,  0,  0,  1,  1,  2,  2,  3,  3,  3,  3,  2,  2,  1,  1,  0,  0,  0 },
     },
     .threat = {
-        .pawn    = {  0,  1,  1,  1,  1 },
-        .knight  = {  0,  0,  2,  5,  5 },
-        .bishop  = {  0,  0,  0,  5,  5 },
-        .rook    = {  0,  1,  0, -2,  5 },
+        .pawn    = {  0,  2,  2,  2,  2 },
+        .knight  = { -1,  0,  6,  7,  6 },
+        .bishop  = {  0,  3,  0,  6,  8 },
+        .rook    = {  1,  2,  3,  0,  8 },
     },
     .pressure = {
-        .knight  = {  0,  3,  5,  3,  3,  0,  0,  0 },
-        .bishop  = {  0,  0,  2,  1,  1,  0,  2,  1 },
-        .rook    = {  0,  7,  5,  4,  4,  1,  1,  2 },
-        .queen   = {  0, 15, 14,  6,  2,  1,  0,  0 },
-        .scaling_midgame= {  0, 10, 26, 39, 55 },
+        .knight  = {  0,  4,  5,  3,  2,  0,  0,  0 },
+        .bishop  = {  0,  0,  4,  2,  1,  1,  2,  1 },
+        .rook    = {  0,  4,  5,  3,  1,  1,  1,  2 },
+        .queen   = {  0,  0, 10,  5,  2,  0, -1,  0 },
     },
     .positional = {
-        .pawn_guards_minor             = 1,
-        .pawn_guards_pawn              = 1,
+        .pawn_guards_minor             = 2,
+        .pawn_guards_pawn              = 2,
         .pawn_shield_1                 = 4,
-        .pawn_shield_2                 = 1,
-        .pawn_passed_o                 = 11,
-        .pawn_passed_e                 = 10,
+        .pawn_shield_2                 = 2,
+        .pawn_passed_o                 = 6,
+        .pawn_passed_e                 = 8,
         .pawn_passed_dist_kings_diff_e = 7,
-        .pawn_passed_dist_own_king_e   = 1,
-        .pawn_passed_unblocked         = 10,
-        .pawn_passed_unreachable_e     = 19,
-        .pawn_isolated_o               = -3,
+        .pawn_passed_dist_own_king_e   = 4,
+        .pawn_passed_unblocked         = 8,
+        .pawn_passed_unreachable_e     = 10,
+        .pawn_isolated_o               = -2,
         .pawn_isolated_e               = -3,
-        .knight_reduction              = 2,
-        .rook_open_file_o              = 6,
-        .rook_open_file_e              = 1,
-        .rook_halfopen_file_o          = 4,
-        .rook_halfopen_file_e          = 3,
-        .rook_rearmost_pawn_o          = -1,
+        .knight_reduction              = 1,
+        .rook_open_file_o              = 4,
+        .rook_open_file_e              = 3,
+        .rook_halfopen_file_o          = 1,
+        .rook_halfopen_file_e          = 2,
+        .rook_rearmost_pawn_o          = -2,
         .rook_rearmost_pawn_e          = 2,
-        .tempo                         = 1,
-        .pawn_passed_scaling = {  0, 13, 28, 63, 115, 177, 255,  0 },
+        .tempo                         = 5,
     }
 };
+
+const int pawn_passed_scaling[8] = { 0, 13, 28, 63, 115, 177, 255, 0 };
+const int pressure_scaling_midgame[5] = { 0, 10, 26, 39, 55 };
+
+typedef struct {
+    float c[NUM_EVAL_PARAM];
+    float c_o[NUM_EVAL_PARAM];
+    float c_e[NUM_EVAL_PARAM];
+    int base_score;
+    int game_progress;
+} trace_accum_t;
+
+#define PARAM_INDEX(field) ((short)(offsetof(eval_param_t, field) / sizeof(int)))
 
 static const short sign[2] = { 1, -1 };
 
@@ -186,7 +198,7 @@ void EVAL_pawn_types(const chess_state_t *s, bitboard_t attack[NUM_COLORS], bitb
                      (pawns[BLACK] & ~attackFileFill[BLACK]);
 }
 
-static short EVAL_pawn_shield(const chess_state_t *s)
+static short EVAL_pawn_shield(const chess_state_t *s, trace_accum_t *acc)
 {
     const bitboard_t white_queenside = 0x000000000000000E;
     const bitboard_t white_kingside  = 0x00000000000000E0;
@@ -197,23 +209,31 @@ static short EVAL_pawn_shield(const chess_state_t *s)
     if(s->bitboard[WHITE_PIECES+KING] & white_queenside) {
         score += BITBOARD_count_bits((white_queenside <<  8) & s->bitboard[WHITE_PIECES+PAWN]) * param.positional.pawn_shield_1;
         score += BITBOARD_count_bits((white_queenside << 16) & s->bitboard[WHITE_PIECES+PAWN]) * param.positional.pawn_shield_2;
+        if(acc) acc->c_o[PARAM_INDEX(positional.pawn_shield_1)] += BITBOARD_count_bits((white_queenside <<  8) & s->bitboard[WHITE_PIECES+PAWN]);
+        if(acc) acc->c_o[PARAM_INDEX(positional.pawn_shield_2)] += BITBOARD_count_bits((white_queenside << 16) & s->bitboard[WHITE_PIECES+PAWN]);
     } else if(s->bitboard[WHITE_PIECES+KING] & white_kingside) {
         score += BITBOARD_count_bits((white_kingside <<  8) & s->bitboard[WHITE_PIECES+PAWN]) * param.positional.pawn_shield_1;
         score += BITBOARD_count_bits((white_kingside << 16) & s->bitboard[WHITE_PIECES+PAWN]) * param.positional.pawn_shield_2;
+        if(acc) acc->c_o[PARAM_INDEX(positional.pawn_shield_1)] += BITBOARD_count_bits((white_kingside <<  8) & s->bitboard[WHITE_PIECES+PAWN]);
+        if(acc) acc->c_o[PARAM_INDEX(positional.pawn_shield_2)] += BITBOARD_count_bits((white_kingside << 16) & s->bitboard[WHITE_PIECES+PAWN]);
     }
 
     if(s->bitboard[BLACK_PIECES+KING] & black_queenside) {
         score -= BITBOARD_count_bits((black_queenside >>  8) & s->bitboard[BLACK_PIECES+PAWN]) * param.positional.pawn_shield_1;
         score -= BITBOARD_count_bits((black_queenside >> 16) & s->bitboard[BLACK_PIECES+PAWN]) * param.positional.pawn_shield_2;
+        if(acc) acc->c_o[PARAM_INDEX(positional.pawn_shield_1)] -= BITBOARD_count_bits((black_queenside >>  8) & s->bitboard[BLACK_PIECES+PAWN]);
+        if(acc) acc->c_o[PARAM_INDEX(positional.pawn_shield_2)] -= BITBOARD_count_bits((black_queenside >> 16) & s->bitboard[BLACK_PIECES+PAWN]);
     } else if(s->bitboard[BLACK_PIECES+KING] & black_kingside) {
         score -= BITBOARD_count_bits((black_kingside >>  8) & s->bitboard[BLACK_PIECES+PAWN]) * param.positional.pawn_shield_1;
         score -= BITBOARD_count_bits((black_kingside >> 16) & s->bitboard[BLACK_PIECES+PAWN]) * param.positional.pawn_shield_2;
+        if(acc) acc->c_o[PARAM_INDEX(positional.pawn_shield_1)] -= BITBOARD_count_bits((black_kingside >>  8) & s->bitboard[BLACK_PIECES+PAWN]);
+        if(acc) acc->c_o[PARAM_INDEX(positional.pawn_shield_2)] -= BITBOARD_count_bits((black_kingside >> 16) & s->bitboard[BLACK_PIECES+PAWN]);
     }
 
     return score;
 }
 
-short EVAL_evaluate_board(const chess_state_t *s)
+static inline short EVAL_evaluate_board_impl(const chess_state_t *s, trace_accum_t *acc)
 {
     short pawn_material_score[NUM_COLORS] = { 0, 0 };
     short material_score[NUM_COLORS]      = { 0, 0 };
@@ -252,6 +272,7 @@ short EVAL_evaluate_board(const chess_state_t *s)
         bitboard_t straight_sliders = own[ROOK] | own[QUEEN];
         int num_king_attackers = 0;
         int king_pressure = 0;
+        short kp_idx[16];
 
         /* Pawns */
         pieces = own[PAWN];
@@ -262,44 +283,56 @@ short EVAL_evaluate_board(const chess_state_t *s)
             rank = BITBOARD_GET_RANK(pos^pos_mask);
             pawn_material_score[color] += PAWN_VALUE;
             positional_score[color] += param.psq.pawn[pos^pos_mask];
+            if(acc) acc->c[PARAM_INDEX(psq.pawn) + (pos^pos_mask)] += sign[color];
             positional_score_o[color] += (pos_bitboard & pawnAttacks[color]) ? param.positional.pawn_guards_pawn : 0; /* Guarded by other pawn */
+            if(acc) acc->c_o[PARAM_INDEX(positional.pawn_guards_pawn)] += (pos_bitboard & pawnAttacks[color]) ? sign[color] : 0;
             for(int type = PAWN; type <= QUEEN; type++) {
                 positional_score[color] += param.threat.pawn[type] * BITBOARD_count_bits(pawnAttacks[color] & opp[type]);
+                if(acc) acc->c[PARAM_INDEX(threat.pawn) + type] += BITBOARD_count_bits(pawnAttacks[color] & opp[type]) * sign[color];
             }
 
             /* Passed pawn */
             if(pos_bitboard & passedPawns) {
+                int scale_factor = pawn_passed_scaling[rank];
+                float scale = scale_factor / 256.0f * sign[color];
+
                 /* Initial bonus for passed pawn */
                 short bonus_o = (short)param.positional.pawn_passed_o;
+                if(acc) acc->c_o[PARAM_INDEX(positional.pawn_passed_o)] += scale;
                 short bonus_e = (short)param.positional.pawn_passed_e;
+                if(acc) acc->c_e[PARAM_INDEX(positional.pawn_passed_e)] += scale;
 
                 /* Distance to kings */
                 int dist_own_king = distance[king_pos[color]][pos];
                 int dist_opp_king = distance[king_pos[color^1]][pos];
                 bonus_e += (dist_opp_king - dist_own_king) * param.positional.pawn_passed_dist_kings_diff_e;
+                if(acc) acc->c_e[PARAM_INDEX(positional.pawn_passed_dist_kings_diff_e)] += (dist_opp_king - dist_own_king) * scale;
                 bonus_e += dist_own_king * param.positional.pawn_passed_dist_own_king_e;
+                if(acc) acc->c_e[PARAM_INDEX(positional.pawn_passed_dist_own_king_e)] += dist_own_king * scale;
 
                 /* Unblocked? */
                 if((bitboard_pawn_move[color][pos] & s->bitboard[OCCUPIED]) == 0) {
                     bonus_e += param.positional.pawn_passed_unblocked;
+                    if(acc) acc->c_e[PARAM_INDEX(positional.pawn_passed_unblocked)] += scale;
 
                     /* Unreachable by opponent king? */
                     int dist_prom = 7 - rank;
                     int prom_pos = (pos^pos_mask) + dist_prom * 8;
                     int dist_prom_opp_king = distance[king_pos[color^1]^pos_mask][prom_pos] - (color != s->player);
                     bonus_e += param.positional.pawn_passed_unreachable_e * (dist_prom < dist_prom_opp_king);
+                    if(acc) acc->c_e[PARAM_INDEX(positional.pawn_passed_unreachable_e)] += (dist_prom < dist_prom_opp_king) * scale;
                 }
 
-                /* Scale bonus with rank */
-                int scale_factor = param.positional.pawn_passed_scaling[rank];
-                positional_score_o[color] += (short)((int)bonus_o * scale_factor >> 8);
-                positional_score_e[color] += (short)((int)bonus_e * scale_factor >> 8);
+                positional_score_o[color] += (short)((bonus_o * scale_factor) >> 8);
+                positional_score_e[color] += (short)((bonus_e * scale_factor) >> 8);
             }
 
             /* Isolated pawn */
             if(pos_bitboard & isolatedPawns) {
                 positional_score_o[color] += param.positional.pawn_isolated_o;
+                if(acc) acc->c_o[PARAM_INDEX(positional.pawn_isolated_o)] += sign[color];
                 positional_score_e[color] += param.positional.pawn_isolated_e;
+                if(acc) acc->c_e[PARAM_INDEX(positional.pawn_isolated_e)] += sign[color];
             }
 
             pieces ^= pos_bitboard;
@@ -311,17 +344,25 @@ short EVAL_evaluate_board(const chess_state_t *s)
         while(pieces) {
             int pos = BITBOARD_find_bit(pieces);
             pos_bitboard = BITBOARD_POSITION(pos);
-            material_score[color] += KNIGHT_VALUE - (8 - num_opp_pawns) * param.positional.knight_reduction;
+            material_score[color] += KNIGHT_VALUE;
+            positional_score[color] += -(8 - num_opp_pawns) * param.positional.knight_reduction;
+            if(acc) acc->c[PARAM_INDEX(positional.knight_reduction)] += -(8 - num_opp_pawns) * sign[color];
             positional_score[color] += param.psq.knight[pos^pos_mask];
+            if(acc) acc->c[PARAM_INDEX(psq.knight) + (pos^pos_mask)] += sign[color];
             bitboard_t mobility_moves = bitboard_knight[pos] & ~(own_pieces | pawnAttacks[color^1]);
             int piece_mobility = BITBOARD_count_bits(mobility_moves);
             positional_score[color] += param.mobility.knight[piece_mobility];
+            if(acc) acc->c[PARAM_INDEX(mobility.knight) + piece_mobility] += sign[color];
             positional_score_o[color] += (pos_bitboard & pawnAttacks[color]) ? param.positional.pawn_guards_minor : 0; /* Guarded by pawn */
+            if(acc) acc->c_o[PARAM_INDEX(positional.pawn_guards_minor)] += (pos_bitboard & pawnAttacks[color]) ? sign[color] : 0;
             for(int type = PAWN; type <= QUEEN; type++) {
                 positional_score[color] += param.threat.knight[type] * BITBOARD_count_bits(bitboard_knight[pos] & opp[type]);
+                if(acc) acc->c[PARAM_INDEX(threat.knight) + type] += BITBOARD_count_bits(bitboard_knight[pos] & opp[type]) * sign[color];
             }
             if(mobility_moves & king_zone[color^1]) {
-                king_pressure += param.pressure.knight[(int)distance[king_pos[color^1]][pos]];
+                int d = (int)distance[king_pos[color^1]][pos];
+                king_pressure += param.pressure.knight[d];
+                if(acc) kp_idx[num_king_attackers] = PARAM_INDEX(pressure.knight) + d;
                 ++num_king_attackers;
             }
             pieces ^= pos_bitboard;
@@ -338,17 +379,23 @@ short EVAL_evaluate_board(const chess_state_t *s)
             pos_bitboard = BITBOARD_POSITION(pos);
             material_score[color] += BISHOP_VALUE;
             positional_score[color] += param.psq.bishop[pos^pos_mask];
+            if(acc) acc->c[PARAM_INDEX(psq.bishop) + (pos^pos_mask)] += sign[color];
             bitboard_t moves, captures;
             MOVEGEN_bishop(pos, own_pieces & ~diagonal_sliders, opp_pieces, &moves, &captures);
             bitboard_t mobility_moves = (moves | captures) & ~pawnAttacks[color^1];
             int piece_mobility = BITBOARD_count_bits(mobility_moves);
             positional_score[color] += param.mobility.bishop[piece_mobility];
+            if(acc) acc->c[PARAM_INDEX(mobility.bishop) + piece_mobility] += sign[color];
             positional_score_o[color] += (pos_bitboard & pawnAttacks[color]) ? param.positional.pawn_guards_minor : 0; /* Guarded by pawn */
+            if(acc) acc->c_o[PARAM_INDEX(positional.pawn_guards_minor)] += (pos_bitboard & pawnAttacks[color]) ? sign[color] : 0;
             for(int type = PAWN; type <= QUEEN; type++) {
                 positional_score[color] += param.threat.bishop[type] * BITBOARD_count_bits(captures & opp[type]);
+                if(acc) acc->c[PARAM_INDEX(threat.bishop) + type] += BITBOARD_count_bits(captures & opp[type]) * sign[color];
             }
             if(mobility_moves & king_zone[color^1]) {
-                king_pressure += param.pressure.bishop[(int)distance[king_pos[color^1]][pos]];
+                int d = (int)distance[king_pos[color^1]][pos];
+                king_pressure += param.pressure.bishop[d];
+                if(acc) kp_idx[num_king_attackers] = PARAM_INDEX(pressure.bishop) + d;
                 ++num_king_attackers;
             }
             pieces ^= pos_bitboard;
@@ -361,17 +408,23 @@ short EVAL_evaluate_board(const chess_state_t *s)
             int pos = BITBOARD_find_bit(pieces);
             material_score[color] += ROOK_VALUE;
             positional_score[color] += param.psq.rook[pos^pos_mask];
+            if(acc) acc->c[PARAM_INDEX(psq.rook) + (pos^pos_mask)] += sign[color];
             bitboard_t moves, captures;
             MOVEGEN_rook(pos, own_pieces & ~straight_sliders, opp_pieces, &moves, &captures);
             bitboard_t mobility_moves = (moves | captures) & ~pawnAttacks[color^1];
             int piece_mobility = BITBOARD_count_bits(mobility_moves);
             positional_score_o[color] += param.mobility.rook_o[piece_mobility];
+            if(acc) acc->c_o[PARAM_INDEX(mobility.rook_o) + piece_mobility] += sign[color];
             positional_score_e[color] += param.mobility.rook_e[piece_mobility];
+            if(acc) acc->c_e[PARAM_INDEX(mobility.rook_e) + piece_mobility] += sign[color];
             for(int type = PAWN; type <= QUEEN; type++) {
                 positional_score[color] += param.threat.rook[type] * BITBOARD_count_bits(captures & opp[type]);
+                if(acc) acc->c[PARAM_INDEX(threat.rook) + type] += BITBOARD_count_bits(captures & opp[type]) * sign[color];
             }
             if(mobility_moves & king_zone[color^1]) {
-                king_pressure += param.pressure.rook[(int)distance[king_pos[color^1]][pos]];
+                int d = (int)distance[king_pos[color^1]][pos];
+                king_pressure += param.pressure.rook[d];
+                if(acc) kp_idx[num_king_attackers] = PARAM_INDEX(pressure.rook) + d;
                 ++num_king_attackers;
             }
 
@@ -382,10 +435,14 @@ short EVAL_evaluate_board(const chess_state_t *s)
                     /* Open file */
                     positional_score_o[color] += param.positional.rook_open_file_o;
                     positional_score_e[color] += param.positional.rook_open_file_e;
+                    if(acc) acc->c_o[PARAM_INDEX(positional.rook_open_file_o)] += sign[color];
+                    if(acc) acc->c_e[PARAM_INDEX(positional.rook_open_file_e)] += sign[color];
                 } else {
                     /* Half-open file */
                     positional_score_o[color] += param.positional.rook_halfopen_file_o;
                     positional_score_e[color] += param.positional.rook_halfopen_file_e;
+                    if(acc) acc->c_o[PARAM_INDEX(positional.rook_halfopen_file_o)] += sign[color];
+                    if(acc) acc->c_e[PARAM_INDEX(positional.rook_halfopen_file_e)] += sign[color];
                 }
             }
 
@@ -393,6 +450,8 @@ short EVAL_evaluate_board(const chess_state_t *s)
             if(BITBOARD_GET_RANK(pos) == rearmost_pawn[color^1]) {
                 positional_score_o[color] += param.positional.rook_rearmost_pawn_o;
                 positional_score_e[color] += param.positional.rook_rearmost_pawn_e;
+                if(acc) acc->c_o[PARAM_INDEX(positional.rook_rearmost_pawn_o)] += sign[color];
+                if(acc) acc->c_e[PARAM_INDEX(positional.rook_rearmost_pawn_e)] += sign[color];
             }
 
             pieces ^= BITBOARD_POSITION(pos);
@@ -405,14 +464,19 @@ short EVAL_evaluate_board(const chess_state_t *s)
             int pos = BITBOARD_find_bit(pieces);
             material_score[color] += QUEEN_VALUE;
             positional_score[color] += param.psq.queen[pos^pos_mask];
+            if(acc) acc->c[PARAM_INDEX(psq.queen) + (pos^pos_mask)] += sign[color];
             MOVEGEN_bishop(pos, own_pieces & ~diagonal_sliders, opp_pieces, &moves_b, &captures_b);
             MOVEGEN_rook(pos, own_pieces & ~straight_sliders, opp_pieces, &moves_r, &captures_r);
             bitboard_t mobility_moves = (moves_b | captures_b | moves_r | captures_r) & ~pawnAttacks[color^1];
             int piece_mobility = BITBOARD_count_bits(mobility_moves);
             positional_score_o[color] += param.mobility.queen_o[piece_mobility];
+            if(acc) acc->c_o[PARAM_INDEX(mobility.queen_o) + piece_mobility] += sign[color];
             positional_score_e[color] += param.mobility.queen_e[piece_mobility];
+            if(acc) acc->c_e[PARAM_INDEX(mobility.queen_e) + piece_mobility] += sign[color];
             if(mobility_moves & king_zone[color^1]) {
-                king_pressure += param.pressure.queen[(int)distance[king_pos[color^1]][pos]];
+                int d = (int)distance[king_pos[color^1]][pos];
+                king_pressure += param.pressure.queen[d];
+                if(acc) kp_idx[num_king_attackers] = PARAM_INDEX(pressure.queen) + d;
                 ++num_king_attackers;
             }
             pieces ^= BITBOARD_POSITION(pos);
@@ -420,22 +484,32 @@ short EVAL_evaluate_board(const chess_state_t *s)
 
         /* King */
         positional_score_o[color] += param.psq.king_midgame[king_pos[color]^pos_mask];
+        if(acc) acc->c_o[PARAM_INDEX(psq.king_midgame) + (king_pos[color]^pos_mask)] += sign[color];
         positional_score_e[color] += param.psq.king_endgame[king_pos[color]^pos_mask];
+        if(acc) acc->c_e[PARAM_INDEX(psq.king_endgame) + (king_pos[color]^pos_mask)] += sign[color];
 
-        if(num_king_attackers > 4) num_king_attackers = 4;
-        positional_score_o[color] += king_pressure * param.pressure.scaling_midgame[num_king_attackers] >> 4;
+        int num_king_attackers_clamped = num_king_attackers > 4 ? 4 : num_king_attackers;
+        positional_score_o[color] += (king_pressure * pressure_scaling_midgame[num_king_attackers_clamped]) >> 4;
+        if(acc && num_king_attackers > 0) {
+            float scale = (pressure_scaling_midgame[num_king_attackers_clamped] / 16.0f) * sign[color];
+            for(int i = 0; i < num_king_attackers; i++) {
+                acc->c_o[kp_idx[i]] += scale;
+            }
+        }
     }
 
     short score = 0;
     score += pawn_material_score[WHITE] - pawn_material_score[BLACK];
     score += material_score[WHITE] - material_score[BLACK];
+    if(acc) acc->base_score = score;
     score += positional_score[WHITE] - positional_score[BLACK];
 
     /* Pawn shield */
-    positional_score_o[WHITE] += EVAL_pawn_shield(s);
+    positional_score_o[WHITE] += EVAL_pawn_shield(s, acc);
 
     /* Add positional scores weighted by the progress of the game */
     int game_progress = EVAL_game_progress(material_score);
+    if(acc) acc->game_progress = game_progress;
     score += (game_progress * (positional_score_o[WHITE] - positional_score_o[BLACK]) +
              (256 - game_progress) * (positional_score_e[WHITE] - positional_score_e[BLACK])) / 256;
 
@@ -444,6 +518,7 @@ short EVAL_evaluate_board(const chess_state_t *s)
 
     /* Add a bonus for the side with the right to move next */
     score += param.positional.tempo;
+    if(acc) acc->c[PARAM_INDEX(positional.tempo)] += sign[s->player];
 
     return score;
 }
@@ -518,4 +593,31 @@ int EVAL_draw(const chess_state_t *s)
     }
 
     return (s->halfmove_clock >= 100);
+}
+
+short EVAL_evaluate_board(const chess_state_t *s) {
+    return EVAL_evaluate_board_impl(s, NULL);
+}
+
+short EVAL_evaluate_board_trace(const chess_state_t *s, eval_trace_t *trace) {
+    trace_accum_t acc = {0};
+    double score = EVAL_evaluate_board_impl(s, &acc);
+
+    float phase = acc.game_progress / 256.0f;
+    float player = (float)sign[s->player];
+
+    trace->base_score = player * (double)acc.base_score;
+    trace->num_terms = 0;
+
+    for(int i = 0; i < NUM_EVAL_PARAM; ++i) {
+        if(acc.c[i] == 0 && acc.c_o[i] == 0 && acc.c_e[i] == 0) continue;
+        double coeff = player * (acc.c[i] + phase * acc.c_o[i] + (1.0 - phase) * acc.c_e[i]);
+        if(coeff != 0.0) {
+            trace->terms[trace->num_terms].idx = i;
+            trace->terms[trace->num_terms].coeff = coeff;
+            trace->num_terms++;
+        }
+    }
+
+    return score;
 }

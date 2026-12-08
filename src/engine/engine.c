@@ -202,3 +202,7 @@ int ENGINE_playing_side(engine_state_t *state)
 {
     return state->chess_state->player;
 }
+
+const chess_state_t *ENGINE_get_internal_state(engine_state_t *state) {
+    return state->chess_state;
+}
