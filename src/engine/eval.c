@@ -1,4 +1,5 @@
 #include "eval.h"
+#include <stddef.h>
 #include "movegen.h"
 
 eval_param_t param =
@@ -205,7 +206,7 @@ static short EVAL_pawn_shield(const chess_state_t *s)
     return score;
 }
 
-short EVAL_evaluate_board(const chess_state_t *s)
+static inline short EVAL_evaluate_board_impl(const chess_state_t *s, eval_trace_t *trace)
 {
     short pawn_material_score[NUM_COLORS] = { 0, 0 };
     short material_score[NUM_COLORS]      = { 0, 0 };
@@ -482,4 +483,12 @@ int EVAL_draw(const chess_state_t *s)
     }
 
     return (s->halfmove_clock >= 100);
+}
+
+short EVAL_evaluate_board(const chess_state_t *s) {
+    return EVAL_evaluate_board_impl(s, NULL);
+}
+
+short EVAL_evaluate_board_trace(const chess_state_t *s, eval_trace_t *trace) {
+    return EVAL_evaluate_board_impl(s, trace);
 }

@@ -61,6 +61,10 @@ typedef struct {
     } positional;
 } eval_param_t;
 
+typedef struct {
+    
+} eval_trace_t;
+
 void  EVAL_pawn_types(const chess_state_t *s, bitboard_t attack[NUM_COLORS], bitboard_t *passedPawns, bitboard_t *isolatedPawns);
 short EVAL_evaluate_board(const chess_state_t *s);
 int   EVAL_position_is_attacked(const chess_state_t *s, const int color, const int pos);
