@@ -5,65 +5,120 @@
 eval_param_t param =
 {
     .psq = {
-        .pawn =
+        .pawn_midgame =
         {
             0,  0,  0,  0,  0,  0,  0,  0,
-           -3, -3, -3, -3, -2, -1, -1, -4,
-           -4, -4, -4, -3, -2, -3, -2, -3,
-           -3, -3, -3, -2, -2, -2, -3, -3,
-           -1, -2, -2, -3, -1,  0, -1,  0,
-            2,  3,  3,  2,  3,  4,  4,  3,
-            2,  1,  4,  4,  3,  2,  1,  1,
+           -4, -5, -5, -4, -2, -1,  0, -5,
+           -6, -6, -5, -4, -2, -4, -1, -3,
+           -4, -5, -4, -2, -2, -1, -3, -3,
+           -2, -3, -2, -3,  0,  1,  0,  0,
+            2,  1,  2,  2,  3,  6,  3,  3,
+            1,  1,  1,  2,  1,  1,  0,  0,
             0,  0,  0,  0,  0,  0,  0,  0
         },
-        .knight =
+        .pawn_endgame =
         {
-           -2, -4, -2, -1,  0, -1, -3, -1,
-           -3, -1, -1,  1,  1,  0, -1,  0,
-           -4, -2,  0,  2,  3,  1,  0, -1,
-           -1,  0,  3,  4,  4,  3,  2,  0,
-            0,  1,  3,  6,  4,  5,  2,  1,
-            0,  0,  3,  3,  3,  2,  0,  0,
-           -1, -1,  0,  0, -1,  1,  0, -1,
-           -5, -1, -1, -1,  0, -1, -1, -3
+            0,  0,  0,  0,  0,  0,  0,  0,
+           -1, -2, -1, -1,  1,  0, -2, -3,
+           -2, -2, -2, -2, -1, -1, -3, -3,
+           -1, -1, -2, -2, -2, -2, -2, -2,
+            0,  0, -1, -2, -2, -1,  0,  0,
+            2,  4,  2,  1,  2,  2,  3,  3,
+            1,  0,  4,  3,  3,  2,  1,  2,
+            0,  0,  0,  0,  0,  0,  0,  0
         },
-        .bishop =
+        .knight_midgame =
         {
-           -1,  2,  0, -1, -1, -1,  0, -1,
-            0,  0,  1,  0,  1,  1,  4,  0,
+           -1, -4, -2, -1,  0,  0, -3, -1,
+           -2, -1, -1,  1,  1,  0,  0,  0,
+           -4, -2, -1,  1,  3,  1,  1, -1,
+           -1,  0,  2,  4,  4,  3,  2,  0,
+            0,  1,  3,  6,  3,  5,  1,  1,
+            0,  0,  2,  2,  2,  2,  0,  0,
+           -1, -1,  0,  0, -1,  1,  0,  0,
+           -4,  0, -1, -1,  0, -1,  0, -2
+        },
+        .knight_endgame =
+        {
+           -1, -2, -1, -1, -1, -1,  0,  0,
+           -1,  0, -1, -1, -1,  0,  0,  0,
+           -1, -1,  0,  1,  1, -1, -1,  0,
+            0,  0,  2,  2,  3,  1,  1,  0,
+            0,  1,  2,  3,  3,  2,  1,  0,
+            0,  0,  1,  1,  1,  0,  0,  0,
+            0,  0,  0,  0, -1,  0,  0, -1,
+           -2,  0,  0, -1,  0, -1,  0, -1
+        },
+        .bishop_midgame =
+        {
+           -1,  2,  0, -1,  0, -1,  0,  0,
+            0,  0,  1,  0,  1,  2,  4,  1,
            -2,  0,  1,  1,  1,  1,  1,  0,
-           -1, -1,  0,  3,  3,  0,  0, -1,
-           -1,  0,  1,  3,  2,  1, -1, -1,
-            0,  0,  1,  1,  0,  1,  1,  0,
-           -2,  0, -1, -1, -1, -1, -1, -2,
-           -1,  0, -1, -1, -1, -1, -1, -1
+           -1, -2, -1,  3,  2, -1, -1,  0,
+           -1, -1,  0,  3,  2,  1, -2, -1,
+           -1,  0,  0,  1,  0,  1,  0,  0,
+           -2, -1, -1, -1, -1, -1, -1, -1,
+           -1,  0, -1, -1, -1, -1,  0, -1
         },
-        .rook =
+        .bishop_endgame =
         {
-           -3, -2, -2, -1, -1, -1, -1, -3,
-           -2, -2, -1, -1, -1,  0,  0, -2,
-           -2, -1, -1, -1, -1, -1,  1, -1,
-            0,  0,  0,  0,  0, -1,  0,  0,
-            1,  1,  1,  1,  0,  0,  1,  1,
-            1,  1,  1,  0,  1,  1,  1,  1,
-            1,  2,  2,  1,  0,  1,  2,  2,
-            1,  1,  2,  1,  1,  1,  1,  1
+           -1,  0, -1, -1, -1,  0,  0, -1,
+            0, -1, -1,  0,  0,  0, -1, -1,
+            0,  0,  1,  1,  2,  1,  0,  0,
+            0,  0,  1,  2,  2,  1,  0, -1,
+            0,  1,  1,  2,  1,  1,  0,  0,
+            0,  0,  0,  0,  0,  1,  0,  0,
+           -1,  0,  0,  0, -1,  0,  0, -1,
+            0,  0,  0,  0,  0, -1,  0, -1
         },
-        .queen =
+        .rook_midgame =
+        {
+           -4, -3, -3, -2, -1, -1,  0, -4,
+           -3, -2, -1, -1, -1,  0,  1, -2,
+           -3, -2, -2, -2, -1, -1,  1,  0,
+           -2, -1, -1, -1, -1, -2,  0, -1,
+           -1,  0, -1,  0,  0,  0,  0,  0,
+           -1,  0,  0, -1,  0,  0,  1,  1,
+           -1,  0,  0,  0, -1,  1,  1,  1,
+            0,  0,  0,  0,  0,  0,  0,  0
+        },
+        .rook_endgame =
+        {
+            1,  0,  1,  0, -1, -1, -1,  0,
+            0,  0,  0,  0, -1, -1, -1, -1,
+            0,  0,  0,  0,  0, -1, -1, -1,
+            1,  1,  1,  1,  1,  0,  1,  0,
+            2,  1,  2,  1,  0,  0,  1,  1,
+            2,  2,  2,  1,  1,  1,  1,  0,
+            2,  2,  3,  2,  1,  2,  2,  1,
+            2,  2,  2,  2,  1,  1,  2,  2
+        },
+        .queen_midgame =
         {
            -2, -3, -3, -2, -2, -3, -1, -1,
-           -1, -1,  0,  0,  1,  0,  0,  0,
-           -1,  0,  1,  0,  1,  1,  3,  1,
-           -1,  0,  0,  1,  2,  1,  2,  1,
-           -1,  0,  0,  0,  1,  1,  1,  1,
-           -1,  0,  1,  1,  1,  3,  1,  2,
-           -2, -2,  0,  0,  0,  1,  0,  2,
+           -1, -1,  0,  1,  1,  1,  1,  0,
+           -1,  0,  0,  0,  0,  1,  3,  1,
+           -1, -1, -1,  1,  1,  0,  1,  1,
+           -1,  0,  0, -1,  0,  0,  0,  0,
+           -1,  0,  0,  0,  0,  2,  1,  1,
+           -1, -2, -1, -1, -1,  0,  0,  1,
            -3, -1,  0,  0,  0,  0,  0, -1
+        },
+        .queen_endgame =
+        {
+           -1, -1, -1, -1, -1, -1,  0,  0,
+           -1, -1, -1, -1, -1, -1, -1,  0,
+           -1,  0,  0,  0,  1,  0,  0,  0,
+            0,  0,  1,  1,  1,  1,  1,  0,
+            0,  0,  1,  2,  2,  2,  1,  1,
+            0,  0,  1,  2,  2,  2,  0,  1,
+            0,  0,  1,  1,  1,  1,  1,  1,
+           -1, -1,  0,  0,  0,  0,  0,  0
         },
         .king_midgame =
         {
-            1,  5,  2, -6,  1, -7,  1,  0,
-            2,  2,  2,  0,  0,  1,  5,  5,
+            1,  5,  2, -6,  2, -7,  1, -1,
+            2,  2,  2,  0,  0,  1,  5,  4,
             0,  0, -1, -1, -1, -1,  0, -2,
             0,  0,  0, -1, -1, -1, -1, -1,
             0,  0,  0,  0,  0,  0,  0,  0,
@@ -73,46 +128,46 @@ eval_param_t param =
         },
         .king_endgame =
         {
-           -3, -4, -2, -3, -3, -3, -5, -7,
-           -1, -1, -1, -1, -1,  0,  0, -2,
-           -2, -1, -1,  0,  0,  0,  0, -2,
-           -1,  0,  1,  2,  2,  2,  0, -1,
-            0,  1,  2,  2,  3,  3,  3,  0,
+           -3, -4, -3, -4, -4, -3, -4, -7,
+           -1, -1, -1, -1, -1, -1, -1, -2,
+           -2, -1, -1,  0,  1,  0,  0, -2,
+           -1,  0,  1,  2,  2,  2,  1, -1,
+            0,  1,  2,  3,  3,  3,  3,  0,
             0,  2,  2,  2,  3,  3,  3,  1,
             0,  1,  1,  1,  1,  2,  2,  1,
            -1,  0,  0,  0,  0,  0,  0,  0
         },
     },
     .mobility = {
-        .knight  = { -5, -3, -1,  1,  3,  4,  5,  5,  4 },
-        .bishop  = { -7, -5, -3, -1,  0,  1,  2,  2,  3,  3,  3,  2,  1,  0 },
-        .rook_o  = { -9, -7, -5, -4, -4, -5, -4, -3, -2, -1, -1,  0,  1,  1,  0 },
-        .rook_e  = { -1, -1, -1,  0,  1,  3,  3,  4,  5,  6,  6,  7,  7,  6,  7 },
-        .queen_o = {  0, -1, -3, -4, -4, -4, -4, -3, -3, -2, -2, -1, -1,  0,  0,  1,  1,  1,  1,  1,  2,  2,  1,  1,  0,  0,  0,  0 },
+        .knight  = { -6, -3, -1,  1,  3,  4,  5,  6,  5 },
+        .bishop  = { -7, -5, -3, -1,  0,  1,  2,  2,  3,  3,  3,  3,  2,  1 },
+        .rook_o  = { -9, -6, -5, -4, -4, -5, -3, -3, -2, -1, -1,  0,  1,  1,  0 },
+        .rook_e  = { -2, -1, -1, -1,  0,  2,  3,  4,  4,  5,  6,  6,  6,  6,  6 },
+        .queen_o = {  0, -1, -3, -4, -4, -4, -4, -3, -3, -2, -2, -1, -1,  0,  0,  1,  1,  1,  1,  2,  2,  2,  1,  1,  0,  0,  0,  0 },
         .queen_e = {  0,  0,  0,  0, -1, -1, -1, -1, -1, -1, -1,  0,  0,  1,  1,  2,  2,  3,  3,  3,  3,  2,  2,  1,  1,  0,  0,  0 },
     },
     .threat = {
         .pawn    = {  0,  2,  2,  2,  2 },
         .knight  = { -1,  0,  6,  7,  6 },
-        .bishop  = {  0,  3,  0,  6,  8 },
+        .bishop  = {  0,  4,  0,  6,  8 },
         .rook    = {  1,  2,  3,  0,  8 },
     },
     .pressure = {
-        .knight  = {  0,  4,  5,  3,  2,  0,  0,  0 },
-        .bishop  = {  0,  0,  4,  2,  1,  1,  2,  1 },
+        .knight  = {  0,  4,  4,  3,  2,  0,  0,  0 },
+        .bishop  = {  0,  0,  4,  2,  1,  2,  2,  1 },
         .rook    = {  0,  4,  5,  3,  1,  1,  1,  2 },
-        .queen   = {  0,  0, 10,  5,  2,  0, -1,  0 },
+        .queen   = {  0,  0, 11,  5,  2,  0, -1,  0 },
     },
     .positional = {
         .pawn_guards_minor             = 2,
         .pawn_guards_pawn              = 2,
         .pawn_shield_1                 = 4,
         .pawn_shield_2                 = 2,
-        .pawn_passed_o                 = 6,
+        .pawn_passed_o                 = 7,
         .pawn_passed_e                 = 8,
         .pawn_passed_dist_kings_diff_e = 7,
         .pawn_passed_dist_own_king_e   = 4,
-        .pawn_passed_unblocked         = 8,
+        .pawn_passed_unblocked         = 7,
         .pawn_passed_unreachable_e     = 10,
         .pawn_isolated_o               = -2,
         .pawn_isolated_e               = -3,
@@ -121,7 +176,7 @@ eval_param_t param =
         .rook_open_file_e              = 3,
         .rook_halfopen_file_o          = 1,
         .rook_halfopen_file_e          = 2,
-        .rook_rearmost_pawn_o          = -2,
+        .rook_rearmost_pawn_o          = -1,
         .rook_rearmost_pawn_e          = 2,
         .tempo                         = 5,
     }
@@ -282,8 +337,10 @@ static inline short EVAL_evaluate_board_impl(const chess_state_t *s, trace_accum
             pos_bitboard = BITBOARD_POSITION(pos);
             rank = BITBOARD_GET_RANK(pos^pos_mask);
             pawn_material_score[color] += PAWN_VALUE;
-            positional_score[color] += param.psq.pawn[pos^pos_mask];
-            if(acc) acc->c[PARAM_INDEX(psq.pawn) + (pos^pos_mask)] += sign[color];
+            positional_score_o[color] += param.psq.pawn_midgame[pos^pos_mask];
+            if(acc) acc->c_o[PARAM_INDEX(psq.pawn_midgame) + (pos^pos_mask)] += sign[color];
+            positional_score_e[color] += param.psq.pawn_endgame[pos^pos_mask];
+            if(acc) acc->c_e[PARAM_INDEX(psq.pawn_endgame) + (pos^pos_mask)] += sign[color];
             positional_score_o[color] += (pos_bitboard & pawnAttacks[color]) ? param.positional.pawn_guards_pawn : 0; /* Guarded by other pawn */
             if(acc) acc->c_o[PARAM_INDEX(positional.pawn_guards_pawn)] += (pos_bitboard & pawnAttacks[color]) ? sign[color] : 0;
             for(int type = PAWN; type <= QUEEN; type++) {
@@ -347,8 +404,10 @@ static inline short EVAL_evaluate_board_impl(const chess_state_t *s, trace_accum
             material_score[color] += KNIGHT_VALUE;
             positional_score[color] += -(8 - num_opp_pawns) * param.positional.knight_reduction;
             if(acc) acc->c[PARAM_INDEX(positional.knight_reduction)] += -(8 - num_opp_pawns) * sign[color];
-            positional_score[color] += param.psq.knight[pos^pos_mask];
-            if(acc) acc->c[PARAM_INDEX(psq.knight) + (pos^pos_mask)] += sign[color];
+            positional_score_o[color] += param.psq.knight_midgame[pos^pos_mask];
+            if(acc) acc->c_o[PARAM_INDEX(psq.knight_midgame) + (pos^pos_mask)] += sign[color];
+            positional_score_e[color] += param.psq.knight_endgame[pos^pos_mask];
+            if(acc) acc->c_e[PARAM_INDEX(psq.knight_endgame) + (pos^pos_mask)] += sign[color];
             bitboard_t mobility_moves = bitboard_knight[pos] & ~(own_pieces | pawnAttacks[color^1]);
             int piece_mobility = BITBOARD_count_bits(mobility_moves);
             positional_score[color] += param.mobility.knight[piece_mobility];
@@ -378,8 +437,10 @@ static inline short EVAL_evaluate_board_impl(const chess_state_t *s, trace_accum
             int pos = BITBOARD_find_bit(pieces);
             pos_bitboard = BITBOARD_POSITION(pos);
             material_score[color] += BISHOP_VALUE;
-            positional_score[color] += param.psq.bishop[pos^pos_mask];
-            if(acc) acc->c[PARAM_INDEX(psq.bishop) + (pos^pos_mask)] += sign[color];
+            positional_score_o[color] += param.psq.bishop_midgame[pos^pos_mask];
+            if(acc) acc->c_o[PARAM_INDEX(psq.bishop_midgame) + (pos^pos_mask)] += sign[color];
+            positional_score_e[color] += param.psq.bishop_endgame[pos^pos_mask];
+            if(acc) acc->c_e[PARAM_INDEX(psq.bishop_endgame) + (pos^pos_mask)] += sign[color];
             bitboard_t moves, captures;
             MOVEGEN_bishop(pos, own_pieces & ~diagonal_sliders, opp_pieces, &moves, &captures);
             bitboard_t mobility_moves = (moves | captures) & ~pawnAttacks[color^1];
@@ -407,8 +468,10 @@ static inline short EVAL_evaluate_board_impl(const chess_state_t *s, trace_accum
             bitboard_t file;
             int pos = BITBOARD_find_bit(pieces);
             material_score[color] += ROOK_VALUE;
-            positional_score[color] += param.psq.rook[pos^pos_mask];
-            if(acc) acc->c[PARAM_INDEX(psq.rook) + (pos^pos_mask)] += sign[color];
+            positional_score_o[color] += param.psq.rook_midgame[pos^pos_mask];
+            if(acc) acc->c_o[PARAM_INDEX(psq.rook_midgame) + (pos^pos_mask)] += sign[color];
+            positional_score_e[color] += param.psq.rook_endgame[pos^pos_mask];
+            if(acc) acc->c_e[PARAM_INDEX(psq.rook_endgame) + (pos^pos_mask)] += sign[color];
             bitboard_t moves, captures;
             MOVEGEN_rook(pos, own_pieces & ~straight_sliders, opp_pieces, &moves, &captures);
             bitboard_t mobility_moves = (moves | captures) & ~pawnAttacks[color^1];
@@ -463,8 +526,10 @@ static inline short EVAL_evaluate_board_impl(const chess_state_t *s, trace_accum
             bitboard_t moves_b, captures_b, moves_r, captures_r;
             int pos = BITBOARD_find_bit(pieces);
             material_score[color] += QUEEN_VALUE;
-            positional_score[color] += param.psq.queen[pos^pos_mask];
-            if(acc) acc->c[PARAM_INDEX(psq.queen) + (pos^pos_mask)] += sign[color];
+            positional_score_o[color] += param.psq.queen_midgame[pos^pos_mask];
+            if(acc) acc->c_o[PARAM_INDEX(psq.queen_midgame) + (pos^pos_mask)] += sign[color];
+            positional_score_e[color] += param.psq.queen_endgame[pos^pos_mask];
+            if(acc) acc->c_e[PARAM_INDEX(psq.queen_endgame) + (pos^pos_mask)] += sign[color];
             MOVEGEN_bishop(pos, own_pieces & ~diagonal_sliders, opp_pieces, &moves_b, &captures_b);
             MOVEGEN_rook(pos, own_pieces & ~straight_sliders, opp_pieces, &moves_r, &captures_r);
             bitboard_t mobility_moves = (moves_b | captures_b | moves_r | captures_r) & ~pawnAttacks[color^1];

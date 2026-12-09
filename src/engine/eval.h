@@ -15,11 +15,16 @@ extern const short piecesquare[7][64];
 
 typedef struct {
     struct {
-        int pawn[64];
-        int knight[64];
-        int bishop[64];
-        int rook[64];
-        int queen[64];
+        int pawn_midgame[64];
+        int pawn_endgame[64];
+        int knight_midgame[64];
+        int knight_endgame[64];
+        int bishop_midgame[64];
+        int bishop_endgame[64];
+        int rook_midgame[64];
+        int rook_endgame[64];
+        int queen_midgame[64];
+        int queen_endgame[64];
         int king_midgame[64];
         int king_endgame[64];
     } psq;
@@ -68,7 +73,7 @@ typedef struct {
 } eval_param_t;
 
 #define NUM_EVAL_PARAM (sizeof(eval_param_t) / sizeof(int))
-#define EVAL_MAX_TRACE_TERMS 128
+#define EVAL_MAX_TRACE_TERMS 256
 
 typedef struct {
     short idx;
