@@ -121,6 +121,7 @@ void train(const dataset_t *data_train, const dataset_t *data_validation) {
     }
 
     double K = find_k(data_validation, w);
+    memset(w, 0, sizeof(w));
     double best_val = eval_loss(data_validation, w, K);
     memcpy(best_w, w, sizeof(w));
     fprintf(stderr, "K = %f, initial train = %f, initial validation = %f\n", K, eval_loss(data_train, w, K), best_val);
@@ -129,7 +130,7 @@ void train(const dataset_t *data_train, const dataset_t *data_validation) {
     const double beta1 = 0.9;
     const double beta2 = 0.999;
     const double eps = 1e-8;
-    const double l2 = 1e-7;
+    const double l2 = 1e-6;
     const int max_epochs = 500;
     double prev_train_loss = 1e9;
 
@@ -403,8 +404,6 @@ void print_params()
 
 int main(int argc, char **argv)
 {
-    print_params();
-
     if(argc < 2) {
         fprintf(stderr, "Error: No input file\n");
         return 1;
