@@ -53,6 +53,59 @@ void dataset_add(dataset_t *d, const eval_trace_t *trace, float target) {
     }
 }
 
+double eval_position(const dataset_t *d, int index, const double *w) {
+    const trace_pos_t *p = &d->pos[index];
+    double score = p->base_score;
+    for(int i = 0; i < p->num_terms; i++) {
+        eval_trace_term_t t = d->terms[p->term_offset + i];
+        score += t.coeff * w[t.idx];
+    }
+    return score;
+}
+
+double eval_loss(const dataset_t *d, const double *w, double K) {
+    double loss = 0.0;
+    for(int i = 0; i < d->num_pos; i++) {
+        double score = eval_position(d, i, w);
+        double pred = 1.0 / (1.0 + exp(-K * score));
+        const double epsilon = 1e-12;
+        if(pred < epsilon) pred = epsilon;
+        if(pred > 1 - epsilon) pred = 1 - epsilon;
+        double target = d->pos[i].target;
+        loss -= target * log(pred) + (1.0 - target) * log(1.0 - pred);
+    }
+
+    return loss / d->num_pos;
+}
+
+double find_k(const dataset_t *d, const double *w) {
+    double lo = 0.005;
+    double hi = 0.2;
+    const double phi = 0.6180339887498949;
+    double x1 = hi - phi * (hi - lo);
+    double x2 = lo + phi * (hi - lo);
+    double f1 = eval_loss(d, w, x1);
+    double f2 = eval_loss(d, w, x2);
+
+    for(int i = 0; i < 30; i++) {
+        if(f1 < f2) {
+            hi = x2;
+            x2 = x1;
+            f2 = f1;
+            x1 = hi - phi * (hi - lo);
+            f1 = eval_loss(d, w, x1);
+        } else {
+            lo = x1;
+            x1 = x2;
+            f1 = f2;
+            x2 = lo + phi * (hi - lo);
+            f2 = eval_loss(d, w, x2);
+        }
+    }
+
+    return 0.5 * (lo + hi);
+}
+
 void parse_games(FILE *f, dataset_t *data_train, dataset_t *data_validation) {
     /* File size */
     fseek(f, 0, SEEK_END);
