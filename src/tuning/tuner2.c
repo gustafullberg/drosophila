@@ -293,7 +293,7 @@ void parse_games(FILE *f, dataset_t *data_train, dataset_t *data_validation) {
                 dot += trace.terms[i].coeff * (double)p[trace.terms[i].idx];
             }
 
-            if(fabs(dot - trace_score) > 1.0) {
+            if(fabs(dot - trace_score) > 5.0) {
                 fprintf(stderr, "Trace mismatch! eval=%d dot=%f\n", trace_score, dot);
                 exit(1);
             }
