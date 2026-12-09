@@ -106,6 +106,94 @@ double find_k(const dataset_t *d, const double *w) {
     return 0.5 * (lo + hi);
 }
 
+/* Full-batch Adam. */
+void train(const dataset_t *data_train, const dataset_t *data_validation) {
+    double w[NUM_EVAL_PARAM];
+    double best_w[NUM_EVAL_PARAM];
+    double m[NUM_EVAL_PARAM] = {0};
+    double v[NUM_EVAL_PARAM] = {0};
+    double grad[NUM_EVAL_PARAM];
+
+    /* Initialize from integer parameter. */
+    {
+        const int *p = (const int*)&param;
+        for(int i = 0; i < NUM_EVAL_PARAM; i++) w[i] = p[i];
+    }
+
+    double K = find_k(data_validation, w);
+    double best_val = eval_loss(data_validation, w, K);
+    memcpy(best_w, w, sizeof(w));
+    fprintf(stderr, "K = %f, initial train = %f, initial validation = %f\n", K, eval_loss(data_train, w, K), best_val);
+
+    double lr = 0.02;
+    const double beta1 = 0.9;
+    const double beta2 = 0.999;
+    const double eps = 1e-8;
+    const double l2 = 1e-5;
+    const int max_epochs = 500;
+    double prev_train_loss = 1e9;
+
+    for(int epoch = 1; epoch <= max_epochs; epoch++) {
+        memset(grad, 0, sizeof(grad));
+        double train_loss = 0.0;
+
+        for(int i = 0; i < data_train->num_pos; i++) {
+            const trace_pos_t *pos = &data_train->pos[i];
+            const eval_trace_term_t *terms = &data_train->terms[pos->term_offset];
+
+            double score = pos->base_score;
+            for(int j = 0; j < pos->num_terms; j++) {
+                score += terms[j].coeff * w[terms[j].idx];
+            }
+            double pred = 1.0 / (1.0 + exp(-K * score));
+            double dLds = K * (pred - pos->target);
+
+            for(int j = 0; j < pos->num_terms; j++) {
+                grad[terms[j].idx] += dLds * terms[j].coeff;
+            }
+
+            const double epsilon = 1e-12;
+            if(pred < epsilon) pred = epsilon;
+            if(pred > 1 - epsilon) pred = 1 - epsilon;
+            train_loss -= pos->target * log(pred) + (1.0 - pos->target) * log(1.0 - pred);
+        }
+
+        train_loss /= data_train->num_pos;
+
+        double bc1 = 1.0 - pow(beta1, epoch);
+        double bc2 = 1.0 - pow(beta2, epoch);
+        for(int i = 0; i < NUM_EVAL_PARAM; i++) {
+            double g = grad[i] / data_train->num_pos + l2 * w[i];
+            m[i] = beta1 * m[i] + (1.0 - beta1) * g;
+            v[i] = beta2 * v[i] + (1.0 - beta2) * g * g;
+            double m_hat = m[i] / bc1;
+            double v_hat = v[i] / bc2;
+            w[i] -= lr * m_hat / (sqrt(v_hat) + eps);
+        }
+
+        lr *= 0.99;
+
+        double val_loss = eval_loss(data_validation, w, K);
+        if(val_loss < best_val) {
+            best_val = val_loss;
+            memcpy(best_w, w, sizeof(w));
+        }
+        fprintf(stderr, "Epoch %d, train = %f, validation = %f, best validation = %f, learning rate = %f\n", epoch, train_loss, val_loss, best_val, lr);
+    }
+
+    /* Round weights back to integers. */
+    {
+       int *p = (int*)&param;
+       double w_rounded[NUM_EVAL_PARAM];
+       for(int i = 0; i < NUM_EVAL_PARAM; i++) {
+           p[i] = llround(best_w[i]);
+           w_rounded[i] = p[i];
+       }
+
+       fprintf(stderr, "Quantized weight validation loss %f\n", eval_loss(data_validation, w_rounded, K));
+    }
+}
+
 void parse_games(FILE *f, dataset_t *data_train, dataset_t *data_validation) {
     /* File size */
     fseek(f, 0, SEEK_END);
@@ -205,7 +293,7 @@ void parse_games(FILE *f, dataset_t *data_train, dataset_t *data_validation) {
             }
 
             if(fabs(dot - trace_score) > 1.0) {
-                printf("Trace mismatch! eval=%d dot=%f\n", trace_score, dot);
+                fprintf(stderr, "Trace mismatch! eval=%d dot=%f\n", trace_score, dot);
                 exit(1);
             }
 
@@ -213,14 +301,6 @@ void parse_games(FILE *f, dataset_t *data_train, dataset_t *data_validation) {
 
             dataset_t *d = game_number % 10 == 0 ? data_validation : data_train;
             dataset_add(d, &trace, target);
-
-
-            // TODO.
-
-            //arg->num_positions++;
-
-            //float e2 = error(result, score);
-            //arg->error += e2;
         }
     } while(1);
 
@@ -244,7 +324,10 @@ int main(int argc, char **argv)
     dataset_t data_train = {0};
     dataset_t data_validation = {0};
 
+    fprintf(stderr, "Building datasets.\n");
     parse_games(f, &data_train, &data_validation);
+
+    train(&data_train, &data_validation);
 
 
     return 0;
