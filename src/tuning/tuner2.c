@@ -369,6 +369,12 @@ void print_params()
     print_mob("bishop", param.threat.bishop, sizeof(param.threat.bishop));
     print_mob("rook", param.threat.rook, sizeof(param.threat.rook));
     printf("    },\n");
+    printf("    .pressure = {\n");
+    print_mob("knight", param.pressure.knight, sizeof(param.pressure.knight));
+    print_mob("bishop", param.pressure.bishop, sizeof(param.pressure.bishop));
+    print_mob("rook", param.pressure.rook, sizeof(param.pressure.rook));
+    print_mob("queen", param.pressure.queen, sizeof(param.pressure.queen));
+    printf("    },\n");
     printf("    .positional = {\n");
     printf("        .pawn_guards_minor             = %d,\n", param.positional.pawn_guards_minor);
     printf("        .pawn_guards_pawn              = %d,\n", param.positional.pawn_guards_pawn);
