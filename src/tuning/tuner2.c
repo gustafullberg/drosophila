@@ -308,6 +308,93 @@ void parse_games(FILE *f, dataset_t *data_train, dataset_t *data_validation) {
     free(buf);
 }
 
+void print_value(int val)
+{
+    if(val >= 0) printf(" ");
+    if(val < 10 && val > -10) printf(" ");
+    printf("%d", val);
+}
+
+void print_psq(char *name, int psq[64])
+{
+    printf("        .%s =\n", name);
+    printf("        {\n");
+    for(int i = 0; i < 8; i++) {
+        printf("          ");
+        for(int j = 0; j < 8; j++) {
+            print_value(psq[8*i+j]);
+            if(i != 7 || j != 7) printf(",");
+        }
+        printf("\n");
+    }
+    printf("        },\n");
+}
+
+void print_mob(char *name, int *mob, int size)
+{
+    int len = size / sizeof(int);
+    printf("        .%s", name);
+    for(int i = 0; i < 8 - (int)strlen(name); i++) printf(" ");
+    printf("= {");
+    for(int i = 0; i < len; i++) {
+        print_value(mob[i]);
+        if(i < len - 1) printf(",");
+    }
+    printf(" },\n");
+}
+
+void print_params()
+{
+    printf("eval_param_t param =\n{\n");
+    printf("    .psq = {\n");
+    print_psq("pawn", param.psq.pawn);
+    print_psq("knight", param.psq.knight);
+    print_psq("bishop", param.psq.bishop);
+    print_psq("rook", param.psq.rook);
+    print_psq("queen", param.psq.queen);
+    print_psq("king_midgame", param.psq.king_midgame);
+    print_psq("king_endgame", param.psq.king_endgame);
+    printf("    },\n");
+    printf("    .mobility = {\n");
+    print_mob("knight", param.mobility.knight, sizeof(param.mobility.knight));
+    print_mob("bishop", param.mobility.bishop, sizeof(param.mobility.bishop));
+    print_mob("rook_o", param.mobility.rook_o, sizeof(param.mobility.rook_o));
+    print_mob("rook_e", param.mobility.rook_e, sizeof(param.mobility.rook_e));
+    print_mob("queen_o", param.mobility.queen_o, sizeof(param.mobility.queen_o));
+    print_mob("queen_e", param.mobility.queen_e, sizeof(param.mobility.queen_e));
+    printf("    },\n");
+    printf("    .threat = {\n");
+    print_mob("pawn", param.threat.pawn, sizeof(param.threat.pawn));
+    print_mob("knight", param.threat.knight, sizeof(param.threat.knight));
+    print_mob("bishop", param.threat.bishop, sizeof(param.threat.bishop));
+    print_mob("rook", param.threat.rook, sizeof(param.threat.rook));
+    printf("    },\n");
+    printf("    .positional = {\n");
+    printf("        .pawn_guards_minor             = %d,\n", param.positional.pawn_guards_minor);
+    printf("        .pawn_guards_pawn              = %d,\n", param.positional.pawn_guards_pawn);
+    printf("        .pawn_shield_1                 = %d,\n", param.positional.pawn_shield_1);
+    printf("        .pawn_shield_2                 = %d,\n", param.positional.pawn_shield_2);
+    printf("        .pawn_passed_o                 = %d,\n", param.positional.pawn_passed_o);
+    printf("        .pawn_passed_e                 = %d,\n", param.positional.pawn_passed_e);
+    printf("        .pawn_passed_dist_kings_diff_e = %d,\n", param.positional.pawn_passed_dist_kings_diff_e);
+    printf("        .pawn_passed_dist_own_king_e   = %d,\n", param.positional.pawn_passed_dist_own_king_e);
+    printf("        .pawn_passed_unblocked         = %d,\n", param.positional.pawn_passed_unblocked);
+    printf("        .pawn_passed_unreachable_e     = %d,\n", param.positional.pawn_passed_unreachable_e);
+    printf("        .pawn_isolated_o               = %d,\n", param.positional.pawn_isolated_o);
+    printf("        .pawn_isolated_e               = %d,\n", param.positional.pawn_isolated_e);
+    printf("        .knight_reduction              = %d,\n", param.positional.knight_reduction);
+    printf("        .rook_open_file_o              = %d,\n", param.positional.rook_open_file_o);
+    printf("        .rook_open_file_e              = %d,\n", param.positional.rook_open_file_e);
+    printf("        .rook_halfopen_file_o          = %d,\n", param.positional.rook_halfopen_file_o);
+    printf("        .rook_halfopen_file_e          = %d,\n", param.positional.rook_halfopen_file_e);
+    printf("        .rook_rearmost_pawn_o          = %d,\n", param.positional.rook_rearmost_pawn_o);
+    printf("        .rook_rearmost_pawn_e          = %d,\n", param.positional.rook_rearmost_pawn_e);
+    printf("        .tempo                         = %d,\n", param.positional.tempo);
+    printf("    }\n");
+    printf("};\n");
+    fflush(stdout);
+}
+
 int main(int argc, char **argv)
 {
     if(argc < 2) {
@@ -329,6 +416,7 @@ int main(int argc, char **argv)
 
     train(&data_train, &data_validation);
 
+    print_params();
 
     return 0;
 }
