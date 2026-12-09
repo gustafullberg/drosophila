@@ -128,7 +128,7 @@ void train(const dataset_t *data_train, const dataset_t *data_validation) {
     memcpy(best_w, w, sizeof(w));
     fprintf(stderr, "K = %f, initial train = %f, initial validation = %f\n", K, eval_loss(data_train, w, K), best_val);
 
-    double lr = 0.1;
+    double lr = 0.2;
     const double beta1 = 0.9;
     const double beta2 = 0.999;
     const double eps = 1e-8;
