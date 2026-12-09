@@ -390,11 +390,16 @@ void print_params()
 {
     printf("eval_param_t param =\n{\n");
     printf("    .psq = {\n");
-    print_psq("pawn", param.psq.pawn);
-    print_psq("knight", param.psq.knight);
-    print_psq("bishop", param.psq.bishop);
-    print_psq("rook", param.psq.rook);
-    print_psq("queen", param.psq.queen);
+    print_psq("pawn_midgame", param.psq.pawn_midgame);
+    print_psq("pawn_endgame", param.psq.pawn_endgame);
+    print_psq("knight_midgame", param.psq.knight_midgame);
+    print_psq("knight_endgame", param.psq.knight_endgame);
+    print_psq("bishop_midgame", param.psq.bishop_midgame);
+    print_psq("bishop_endgame", param.psq.bishop_endgame);
+    print_psq("rook_midgame", param.psq.rook_midgame);
+    print_psq("rook_endgame", param.psq.rook_endgame);
+    print_psq("queen_midgame", param.psq.queen_midgame);
+    print_psq("queen_endgame", param.psq.queen_endgame);
     print_psq("king_midgame", param.psq.king_midgame);
     print_psq("king_endgame", param.psq.king_endgame);
     printf("    },\n");
