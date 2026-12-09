@@ -381,8 +381,8 @@ void print_params()
     printf("        .pawn_guards_pawn              = %d,\n", param.positional.pawn_guards_pawn);
     printf("        .pawn_shield_1                 = %d,\n", param.positional.pawn_shield_1);
     printf("        .pawn_shield_2                 = %d,\n", param.positional.pawn_shield_2);
-    print_mob("pawn_passed_o                 ", param.positional.pawn_passed_o, sizeof(param.positional.pawn_passed_o));
-    print_mob("pawn_passed_e                 ", param.positional.pawn_passed_e, sizeof(param.positional.pawn_passed_e));
+    printf("        .pawn_passed_o                 = %d,\n", param.positional.pawn_passed_o);
+    printf("        .pawn_passed_e                 = %d,\n", param.positional.pawn_passed_e);
     printf("        .pawn_passed_dist_kings_diff_e = %d,\n", param.positional.pawn_passed_dist_kings_diff_e);
     printf("        .pawn_passed_dist_own_king_e   = %d,\n", param.positional.pawn_passed_dist_own_king_e);
     printf("        .pawn_passed_unblocked         = %d,\n", param.positional.pawn_passed_unblocked);
