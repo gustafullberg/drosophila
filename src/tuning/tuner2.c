@@ -130,7 +130,7 @@ void train(const dataset_t *data_train, const dataset_t *data_validation) {
     const double beta2 = 0.999;
     const double eps = 1e-8;
     const double l2 = 1e-5;
-    const int max_epochs = 500;
+    const int max_epochs = 100;
     double prev_train_loss = 1e9;
 
     for(int epoch = 1; epoch <= max_epochs; epoch++) {
@@ -374,8 +374,8 @@ void print_params()
     printf("        .pawn_guards_pawn              = %d,\n", param.positional.pawn_guards_pawn);
     printf("        .pawn_shield_1                 = %d,\n", param.positional.pawn_shield_1);
     printf("        .pawn_shield_2                 = %d,\n", param.positional.pawn_shield_2);
-    printf("        .pawn_passed_o                 = %d,\n", param.positional.pawn_passed_o);
-    printf("        .pawn_passed_e                 = %d,\n", param.positional.pawn_passed_e);
+    print_mob("pawn_passed_o                 ", param.positional.pawn_passed_o, sizeof(param.positional.pawn_passed_o));
+    print_mob("pawn_passed_e                 ", param.positional.pawn_passed_e, sizeof(param.positional.pawn_passed_e));
     printf("        .pawn_passed_dist_kings_diff_e = %d,\n", param.positional.pawn_passed_dist_kings_diff_e);
     printf("        .pawn_passed_dist_own_king_e   = %d,\n", param.positional.pawn_passed_dist_own_king_e);
     printf("        .pawn_passed_unblocked         = %d,\n", param.positional.pawn_passed_unblocked);
@@ -397,6 +397,8 @@ void print_params()
 
 int main(int argc, char **argv)
 {
+    print_params();
+
     if(argc < 2) {
         fprintf(stderr, "Error: No input file\n");
         return 1;

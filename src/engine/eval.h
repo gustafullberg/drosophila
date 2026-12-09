@@ -42,8 +42,8 @@ typedef struct {
         int pawn_guards_pawn;
         int pawn_shield_1;
         int pawn_shield_2;
-        int pawn_passed_o;
-        int pawn_passed_e;
+        int pawn_passed_o[8];
+        int pawn_passed_e[8];
         int pawn_passed_dist_kings_diff_e;
         int pawn_passed_dist_own_king_e;
         int pawn_passed_unblocked;
