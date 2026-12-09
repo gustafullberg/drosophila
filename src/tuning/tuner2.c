@@ -2,12 +2,14 @@
 #include <stdlib.h>
 #include <string.h>
 #include <math.h>
+#include "bitboard.h"
 #include "defines.h"
 #include "engine.h"
 #include "state.h"
 #include "search.h"
 #include "thread.h"
 #include "eval.h"
+#include "fen.h"
 
 #define NUM_THREADS 16
 
@@ -195,7 +197,7 @@ void train(const dataset_t *data_train, const dataset_t *data_validation) {
     }
 }
 
-void parse_games(FILE *f, dataset_t *data_train, dataset_t *data_validation) {
+void parse_pgn(FILE *f, dataset_t *data_train, dataset_t *data_validation) {
     /* File size */
     fseek(f, 0, SEEK_END);
     long file_size = ftell(f);
@@ -309,6 +311,46 @@ void parse_games(FILE *f, dataset_t *data_train, dataset_t *data_validation) {
     free(buf);
 }
 
+void parse_fen(FILE *f, dataset_t *data_train, dataset_t *data_validation) {
+    BITBOARD_init();
+    char *line = NULL;
+    size_t len = 0;
+    ssize_t read;
+
+    int counter = 0;
+    chess_state_t state;
+    while((read = getline(&line, &len, f)) != -1) {
+        int ok = FEN_read(&state, line);
+        if(!ok) {
+            fprintf(stderr, "Failed to parse FEN!\n");
+            exit(1);
+        }
+
+        float result = (line[read - 5] - '0') + 0.1f * (line[read - 3] - '0');
+
+        eval_trace_t trace;
+        short trace_score = EVAL_evaluate_board_trace(&state, &trace);
+
+        double dot = trace.base_score;
+        const int *p = (const int *)&param;
+        for(int i = 0; i < trace.num_terms; i++) {
+            dot += trace.terms[i].coeff * (double)p[trace.terms[i].idx];
+        }
+
+        if(fabs(dot - trace_score) > 10.0) {
+            fprintf(stderr, "Trace mismatch! eval=%d dot=%f\n", trace_score, dot);
+            exit(1);
+        }
+
+        float target = state.player == 0 ? result : 1.0f - result;
+
+        dataset_t *d = counter % 10 == 0 ? data_validation : data_train;
+        dataset_add(d, &trace, target);
+
+        counter++;
+    }
+}
+
 void print_value(int val)
 {
     if(val >= 0) printf(" ");
@@ -419,7 +461,8 @@ int main(int argc, char **argv)
     dataset_t data_validation = {0};
 
     fprintf(stderr, "Building datasets.\n");
-    parse_games(f, &data_train, &data_validation);
+    //parse_pgn(f, &data_train, &data_validation);
+    parse_fen(f, &data_train, &data_validation);
 
     train(&data_train, &data_validation);
 
