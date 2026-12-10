@@ -11,9 +11,9 @@ eval_param_t param =
            -4, -5, -5, -4, -2, -1,  0, -5,
            -6, -6, -5, -4, -2, -4, -1, -3,
            -4, -5, -4, -2, -2, -1, -3, -3,
-           -2, -3, -2, -3,  0,  1,  0,  0,
-            2,  1,  2,  2,  3,  6,  3,  3,
-            1,  1,  1,  2,  1,  1,  0,  0,
+           -2, -3, -2, -3,  1,  1,  0,  0,
+            2,  1,  2,  3,  3,  6,  3,  3,
+            1,  1,  2,  2,  1,  1,  0,  0,
             0,  0,  0,  0,  0,  0,  0,  0
         },
         .pawn_endgame =
@@ -29,11 +29,11 @@ eval_param_t param =
         },
         .knight_midgame =
         {
-           -1, -4, -2, -1,  0,  0, -3, -1,
+           -1, -4, -2,  0,  0,  0, -3, -1,
            -2, -1, -1,  1,  1,  0,  0,  0,
            -4, -2, -1,  1,  3,  1,  1, -1,
            -1,  0,  2,  4,  4,  3,  2,  0,
-            0,  1,  3,  6,  3,  5,  1,  1,
+            0,  0,  3,  6,  3,  4,  1,  1,
             0,  0,  2,  2,  2,  2,  0,  0,
            -1, -1,  0,  0, -1,  1,  0,  0,
            -4,  0, -1, -1,  0, -1,  0, -2
@@ -55,10 +55,10 @@ eval_param_t param =
             0,  0,  1,  0,  1,  2,  4,  1,
            -2,  0,  1,  1,  1,  1,  1,  0,
            -1, -2, -1,  3,  2, -1, -1,  0,
-           -1, -1,  0,  3,  2,  1, -2, -1,
+           -1, -1,  0,  3,  2,  1, -2, -2,
            -1,  0,  0,  1,  0,  1,  0,  0,
            -2, -1, -1, -1, -1, -1, -1, -1,
-           -1,  0, -1, -1, -1, -1,  0, -1
+           -1,  0,  0, -1, -1, -1,  0, -1
         },
         .bishop_endgame =
         {
@@ -73,7 +73,7 @@ eval_param_t param =
         },
         .rook_midgame =
         {
-           -4, -3, -3, -2, -1, -1,  0, -4,
+           -4, -3, -3, -1, -1, -1,  0, -4,
            -3, -2, -1, -1, -1,  0,  1, -2,
            -3, -2, -2, -2, -1, -1,  1,  0,
            -2, -1, -1, -1, -1, -2,  0, -1,
@@ -87,7 +87,7 @@ eval_param_t param =
             1,  0,  1,  0, -1, -1, -1,  0,
             0,  0,  0,  0, -1, -1, -1, -1,
             0,  0,  0,  0,  0, -1, -1, -1,
-            1,  1,  1,  1,  1,  0,  1,  0,
+            1,  1,  1,  1,  0,  0,  1,  0,
             2,  1,  2,  1,  0,  0,  1,  1,
             2,  2,  2,  1,  1,  1,  1,  0,
             2,  2,  3,  2,  1,  2,  2,  1,
@@ -99,7 +99,7 @@ eval_param_t param =
            -1, -1,  0,  1,  1,  1,  1,  0,
            -1,  0,  0,  0,  0,  1,  3,  1,
            -1, -1, -1,  1,  1,  0,  1,  1,
-           -1,  0,  0, -1,  0,  0,  0,  0,
+           -1, -1,  0, -1,  0,  0,  0,  0,
            -1,  0,  0,  0,  0,  2,  1,  1,
            -1, -2, -1, -1, -1,  0,  0,  1,
            -3, -1,  0,  0,  0,  0,  0, -1
@@ -139,15 +139,15 @@ eval_param_t param =
         },
     },
     .mobility = {
-        .knight  = { -6, -3, -1,  1,  3,  4,  5,  6,  5 },
+        .knight  = { -6, -3, -1,  1,  2,  4,  5,  6,  5 },
         .bishop  = { -7, -5, -3, -1,  0,  1,  2,  2,  3,  3,  3,  3,  2,  1 },
         .rook_o  = { -9, -6, -5, -4, -4, -5, -3, -3, -2, -1, -1,  0,  1,  1,  0 },
         .rook_e  = { -2, -1, -1, -1,  0,  2,  3,  4,  4,  5,  6,  6,  6,  6,  6 },
-        .queen_o = {  0, -1, -3, -4, -4, -4, -4, -3, -3, -2, -2, -1, -1,  0,  0,  1,  1,  1,  1,  2,  2,  2,  1,  1,  0,  0,  0,  0 },
-        .queen_e = {  0,  0,  0,  0, -1, -1, -1, -1, -1, -1, -1,  0,  0,  1,  1,  2,  2,  3,  3,  3,  3,  2,  2,  1,  1,  0,  0,  0 },
+        .queen_o = {  0, -1, -3, -4, -4, -4, -4, -3, -3, -2, -2, -1, -1,  0,  0,  0,  1,  1,  1,  2,  2,  2,  1,  1,  0,  0,  0,  0 },
+        .queen_e = {  0,  0,  0,  0, -1, -1, -1, -1, -1, -1, -1,  0,  0,  1,  1,  2,  2,  2,  3,  3,  3,  2,  2,  1,  1,  0,  0,  0 },
     },
     .threat = {
-        .pawn    = {  0,  2,  2,  2,  2 },
+        .pawn    = {  1,  9, 10,  6,  6 },
         .knight  = { -1,  0,  6,  7,  6 },
         .bishop  = {  0,  4,  0,  6,  8 },
         .rook    = {  1,  2,  3,  0,  8 },
@@ -212,7 +212,7 @@ static int EVAL_game_progress(short material[2])
     }
 }
 
-void EVAL_pawn_types(const chess_state_t *s, bitboard_t attack[NUM_COLORS], bitboard_t *passedPawns, bitboard_t *isolatedPawns)
+static inline void EVAL_pawn_types(const chess_state_t *s, bitboard_t attack[NUM_COLORS], bitboard_t *passedPawns, bitboard_t *isolatedPawns)
 {
     bitboard_t pawns[2];
     bitboard_t frontFill[2];
@@ -343,10 +343,6 @@ static inline short EVAL_evaluate_board_impl(const chess_state_t *s, trace_accum
             if(acc) acc->c_e[PARAM_INDEX(psq.pawn_endgame) + (pos^pos_mask)] += sign[color];
             positional_score_o[color] += (pos_bitboard & pawnAttacks[color]) ? param.positional.pawn_guards_pawn : 0; /* Guarded by other pawn */
             if(acc) acc->c_o[PARAM_INDEX(positional.pawn_guards_pawn)] += (pos_bitboard & pawnAttacks[color]) ? sign[color] : 0;
-            for(int type = PAWN; type <= QUEEN; type++) {
-                positional_score[color] += param.threat.pawn[type] * BITBOARD_count_bits(pawnAttacks[color] & opp[type]);
-                if(acc) acc->c[PARAM_INDEX(threat.pawn) + type] += BITBOARD_count_bits(pawnAttacks[color] & opp[type]) * sign[color];
-            }
 
             /* Passed pawn */
             if(pos_bitboard & passedPawns) {
@@ -393,6 +389,10 @@ static inline short EVAL_evaluate_board_impl(const chess_state_t *s, trace_accum
             }
 
             pieces ^= pos_bitboard;
+        }
+        for(int type = PAWN; type <= QUEEN; type++) {
+            positional_score[color] += param.threat.pawn[type] * BITBOARD_count_bits(pawnAttacks[color] & opp[type]);
+            if(acc) acc->c[PARAM_INDEX(threat.pawn) + type] += BITBOARD_count_bits(pawnAttacks[color] & opp[type]) * sign[color];
         }
 
         /* Knights */
