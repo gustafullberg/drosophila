@@ -34,10 +34,28 @@ void HASHTABLE_transition_store(hashtable_t *h, const bitboard_t hash, const uns
     transposition_entry_t *entry_a = &h->entries[index];
     transposition_entry_t *entry_b = &h->entries[index+1];
 
-    transposition_entry_t *entry = entry_a->depth <= entry_b->depth ? entry_a : entry_b;
+    transposition_entry_t *entry;
+
+    if(entry_a->hash == hash) {
+        entry = entry_a;
+    } else if(entry_b->hash == hash) {
+        entry = entry_b;
+    } else if(entry_a->depth < entry_b->depth) {
+        entry = entry_a;
+    } else {
+        entry = entry_b;
+    }
+
+    if(entry->hash == hash && entry->depth > depth) {
+        if(!entry->best_move && best_move) entry->best_move = best_move;
+        return;
+    }
+
+    if(best_move || entry->hash != hash) {
+        entry->best_move = best_move;
+    }
 
     entry->hash = hash;
-    entry->best_move = best_move;
     entry->score = score;
     entry->depth = depth;
     entry->type = type;
