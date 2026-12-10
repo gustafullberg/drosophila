@@ -185,6 +185,7 @@ void ENGINE_resize_hashtable(engine_state_t *state, const int size_mb)
 {
     HASHTABLE_destroy(state->hashtable);
     state->hashtable = HASHTABLE_create(size_mb);
+    state->search_state.hashtable = state->hashtable;
 }
 
 int ENGINE_set_board(engine_state_t *state, const char *fen)
