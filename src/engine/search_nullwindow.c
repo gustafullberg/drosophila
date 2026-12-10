@@ -99,6 +99,14 @@ short SEARCH_nullwindow(const chess_state_t *state, search_state_t *search_state
         }
     }
 
+    /* Reverse futility pruning */
+    if(depth <= 4 && !num_checkers && beta > SEARCH_MIN_RESULT(0) && beta < SEARCH_MAX_RESULT(0)) {
+        short eval = EVAL_evaluate_board(state) - 15 * depth;
+        if(eval > beta) {
+            return eval;
+        }
+    }
+
     short best_score = SEARCH_MIN_RESULT(depth);
 
     /* Null move pruning */
