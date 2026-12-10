@@ -102,7 +102,7 @@ short SEARCH_nullwindow(const chess_state_t *state, search_state_t *search_state
     short best_score = SEARCH_MIN_RESULT(depth);
 
     /* Null move pruning */
-    if(depth > 4 && state->last_move && !num_checkers && !STATE_risk_zugzwang(state)) {
+    if(depth >= 3 && state->last_move && !num_checkers && !STATE_risk_zugzwang(state)) {
         unsigned char R_plus_1 = ((depth > 5) ? 4 : 3);
         chess_state_t next_state = *state;
         STATE_apply_move(&next_state, 0);
