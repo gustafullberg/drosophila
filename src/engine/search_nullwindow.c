@@ -247,7 +247,7 @@ static inline short SEARCH_transpositiontable_retrieve(const hashtable_t *hashta
 
         if(ttentry->depth >= depth) {
             short score = ttentry->score;
-            if(ttentry->type == TTABLE_TYPE_UPPER_BOUND) {
+            if((ttentry->type_and_age & TTABLE_TYPE_MASK) == TTABLE_TYPE_UPPER_BOUND) {
                 if(score < beta) {
                     short min = SEARCH_MIN_RESULT(0);
                     *cutoff = 1;
