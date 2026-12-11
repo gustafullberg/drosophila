@@ -140,6 +140,7 @@ void train(const dataset_t *data_train, const dataset_t *data_validation) {
         memset(grad, 0, sizeof(grad));
         double train_loss = 0.0;
 
+        #pragma omp parallel for reduction(+:train_loss, grad[:NUM_EVAL_PARAM]) schedule(guided)
         for(int i = 0; i < data_train->num_pos; i++) {
             const trace_pos_t *pos = &data_train->pos[i];
             const eval_trace_term_t *terms = &data_train->terms[pos->term_offset];
