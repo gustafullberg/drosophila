@@ -99,9 +99,11 @@ short SEARCH_nullwindow(const chess_state_t *state, search_state_t *search_state
         }
     }
 
+    short static_eval = EVAL_evaluate_board(state);
+
     /* Reverse futility pruning */
     if(depth <= 4 && !num_checkers && beta > SEARCH_MIN_RESULT(0) && beta < SEARCH_MAX_RESULT(0)) {
-        short eval = EVAL_evaluate_board(state) - 15 * depth;
+        short eval = static_eval - 15 * depth;
         if(eval > beta) {
             return eval;
         }
@@ -110,7 +112,7 @@ short SEARCH_nullwindow(const chess_state_t *state, search_state_t *search_state
     short best_score = SEARCH_MIN_RESULT(depth);
 
     /* Null move pruning */
-    if(depth >= 3 && state->last_move && !num_checkers && !STATE_risk_zugzwang(state)) {
+    if(depth >= 3 && state->last_move && !num_checkers && !STATE_risk_zugzwang(state) && static_eval >= beta) {
         unsigned char R_plus_1 = ((depth > 5) ? 4 : 3);
         chess_state_t next_state = *state;
         STATE_apply_move(&next_state, 0);
@@ -131,7 +133,7 @@ short SEARCH_nullwindow(const chess_state_t *state, search_state_t *search_state
         int do_futility_pruning = 0;
         if(depth <= 3 && !num_checkers) {
             const int margin[4] = { 0, 20, 25, 30 };
-            if(beta > EVAL_evaluate_board(state) + margin[depth]) {
+            if(beta > static_eval + margin[depth]) {
                 do_futility_pruning = 1;
             }
         }
