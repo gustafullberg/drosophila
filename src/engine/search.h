@@ -10,7 +10,7 @@
 #define SEARCH_MIN_RESULT(depth) (-1000-((short)depth))
 #define SEARCH_MAX_RESULT(depth) (1000+((short)depth))
 
-#define SEARCH_ITERATIONS_BETWEEN_CLOCK_CHECK 10000
+#define SEARCH_ITERATIONS_BETWEEN_CLOCK_CHECK 2048
 
 typedef struct {
     move_t              moves[MAX_SEARCH_DEPTH];
@@ -22,6 +22,7 @@ typedef struct {
     history_t           *history;
     int                 abort_search;
     int                 next_clock_check;
+    int                 check_time;
     int64_t             start_time_ms;
     int64_t             time_for_move_ms;
     unsigned char       max_depth;

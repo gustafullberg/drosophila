@@ -61,7 +61,7 @@ short SEARCH_nullwindow(const chess_state_t *state, search_state_t *search_state
 
     /* Check if time is up */
     search_state->next_clock_check--;
-    if(search_state->next_clock_check <= 0) {
+    if(search_state->next_clock_check <= 0 && search_state->check_time) {
         search_state->next_clock_check = SEARCH_ITERATIONS_BETWEEN_CLOCK_CHECK;
         if(CLOCK_time_passed(search_state->start_time_ms) >= search_state->time_for_move_ms) {
             search_state->abort_search = 1;

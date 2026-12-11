@@ -65,11 +65,15 @@ short SEARCH_mtdf_iterative(const chess_state_t *s, search_state_t *search_state
     if(search_state->max_depth > MAX_SEARCH_DEPTH) search_state->max_depth = MAX_SEARCH_DEPTH;
 
     search_state->pv.size = 0;
+    search_state->check_time = 0;
+    search_state->next_clock_check = SEARCH_ITERATIONS_BETWEEN_CLOCK_CHECK;
     
     results[0] = SEARCH_mtdf(s, search_state, 0, &m, 0);
     *move = m;
     
     for(depth = 1; depth <= search_state->max_depth; depth++) {
+        search_state->check_time = depth > 1;
+        if(search_state->next_clock_check < 0) search_state->next_clock_check = 0;
         
         /* If results oscillate between depths, let guess be the result from two depths back */ 
         guess = results[depth-1];

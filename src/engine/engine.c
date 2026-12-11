@@ -114,12 +114,12 @@ int ENGINE_search(engine_state_t *state, const int moves_left_in_period, const i
     /* Add incremental time */
     time_for_move_ms += time_incremental_ms;
 
-    /* Make sure we have 100 ms margin */
-    if(time_for_move_ms > time_left_ms - 100) {
-        time_for_move_ms = time_left_ms - 100;
+    /* Make sure we have 10 ms margin */
+    if(time_for_move_ms > time_left_ms - 10) {
+        time_for_move_ms = time_left_ms - 10;
     }
 
-    if(time_for_move_ms < 0) time_for_move_ms = 1;
+    if(time_for_move_ms < 0) time_for_move_ms = 0;
 
     /* Setup search state */
     state->search_state.abort_search = 0;
