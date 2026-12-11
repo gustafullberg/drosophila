@@ -132,7 +132,7 @@ void train(const dataset_t *data_train, const dataset_t *data_validation) {
     const double beta1 = 0.9;
     const double beta2 = 0.999;
     const double eps = 1e-8;
-    const double l2 = 1e-6;
+    const double l2 = 1e-7;
     const int max_epochs = 500;
     double prev_train_loss = 1e9;
 
