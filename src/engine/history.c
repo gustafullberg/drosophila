@@ -31,9 +31,6 @@ void HISTORY_reset_after_load(history_t *h, const chess_state_t *s)
 {
     int i;
     h->idx = -1;
-    for(i = 0; i < s->halfmove_clock - 1; i++) {
-        HISTORY_push(h, 0);
-    }
     HISTORY_push(h, s->hash);
 }
 
@@ -51,9 +48,9 @@ int HISTORY_is_repetition(const history_t *h, const int halfmove_clock)
 {
     int i;
     const bitboard_t hash = h->hash[h->idx];
-    const int first = h->idx - halfmove_clock;
+    const int first = h->idx > halfmove_clock ? h->idx - halfmove_clock : 0;
     const int last = h->idx - 4;
-    
+
     for(i = last; i >= first; i -= 2) {
         if(h->hash[i] == hash) {
             return 1;

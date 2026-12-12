@@ -10,21 +10,21 @@ int FEN_read(chess_state_t *state, const char *fen)
 
     /* Clear the state */
     memset(state, 0, sizeof(chess_state_t));
-    
+
     /* Read positions of all pieces */
     while(!(rank == 0 && file > 7)) {
         bitboard_t pos = BITBOARD_RANK_FILE(rank, file);
         c = fen[i++];
-        
+
         if(c >= '1' && c <= '8') {
             file += c - '0';
         }
-        
+
         else if(c == '/') {
             file = 0;
             rank--;
         }
-        
+
         else if(c >= 'B' && c <= 'r') {
             int bitboard_number = 0;
             if(c == 'P') bitboard_number = WHITE_PIECES + PAWN;
@@ -40,11 +40,11 @@ int FEN_read(chess_state_t *state, const char *fen)
             else if(c == 'q') bitboard_number = BLACK_PIECES + QUEEN;
             else if(c == 'k') bitboard_number = BLACK_PIECES + KING;
             else { return 0; }
-            
+
             state->bitboard[bitboard_number] |= pos;
             file++;
         }
-        
+
         else { return 0; }
     }
 
@@ -54,19 +54,19 @@ int FEN_read(chess_state_t *state, const char *fen)
         state->bitboard[BLACK_PIECES+ALL] |= state->bitboard[BLACK_PIECES+j];
     }
     state->bitboard[OCCUPIED] = state->bitboard[WHITE_PIECES+ALL] | state->bitboard[BLACK_PIECES+ALL];
-    
+
     /* Expect space */
     if(fen[i++] != ' ') { return 0; }
-    
+
     /* Color to move */
     c = fen[i++];
     if(c == 'w') state->player = WHITE;
     else if(c == 'b') state->player = BLACK;
     else { return 0; }
-    
+
     /* Excpect space */
     if(fen[i++] != ' ') { return 0; }
-    
+
     /* Castling rights */
     while((c = fen[i++]) != ' ') {
         if(c == 'K') state->castling[WHITE] |= STATE_FLAGS_KING_CASTLE_POSSIBLE_MASK;
@@ -90,10 +90,20 @@ int FEN_read(chess_state_t *state, const char *fen)
         state->ep_file = STATE_EN_PASSANT_NONE;
     }
 
+    /* Excpect space */
+    if(fen[i++] != ' ') { return 0; }
+
+    /* Half-move clock */
+    int half_move = 0;
+    while(fen[i] != ' ') {
+        half_move = 10 * half_move + (fen[i++] - '0');
+    }
+    state->halfmove_clock = half_move;
+
     /* Compute the hash of the state */
     STATE_compute_hash(state);
     state->last_move = 0;
-    
+
     /* Success */
     return 1;
 }
