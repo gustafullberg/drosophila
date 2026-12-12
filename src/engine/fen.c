@@ -90,15 +90,20 @@ int FEN_read(chess_state_t *state, const char *fen)
         state->ep_file = STATE_EN_PASSANT_NONE;
     }
 
-    /* Excpect space */
-    if(fen[i++] != ' ') { return 0; }
+    if(fen[i] == '\n' || fen[i] == '\0') {
+        /* FEN / EPD without halfmove clock and move number */
+        state->halfmove_clock = 0;
+    } else {
+        /* Excpect space */
+        if(fen[i++] != ' ') { return 0; }
 
-    /* Half-move clock */
-    int half_move = 0;
-    while(fen[i] != ' ') {
-        half_move = 10 * half_move + (fen[i++] - '0');
+        /* Half-move clock */
+        int half_move = 0;
+        while(fen[i] != ' ') {
+            half_move = 10 * half_move + (fen[i++] - '0');
+        }
+        state->halfmove_clock = half_move;
     }
-    state->halfmove_clock = half_move;
 
     /* Compute the hash of the state */
     STATE_compute_hash(state);
