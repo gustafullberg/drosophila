@@ -61,14 +61,18 @@ void send_move(int pos_from, int pos_to, int promotion_type)
 }
 
 /* Send stats and PV to GUI while searching for move */
-void send_search_output(int ply, int score, int time_ms, unsigned int nodes, int pv_length, int *pos_from, int *pos_to, int *promotion_type)
+void send_search_output(int ply, int score, int mate_score, int time_ms, unsigned int nodes, int pv_length, int *pos_from, int *pos_to, int *promotion_type)
 {
     int i;
 
     uint64_t nps = nodes;
     if(time_ms) nps = 1000 * nps / time_ms;
 
-    fprintf(stdout, "info depth %d score cp %d time %d nodes %d nps %ld pv", ply, score, time_ms, nodes, nps);
+    if(mate_score) {
+        fprintf(stdout, "info depth %d score mate %d time %d nodes %d nps %ld pv", ply, mate_score, time_ms, nodes, nps);
+    } else {
+        fprintf(stdout, "info depth %d score cp %d time %d nodes %d nps %ld pv", ply, score, time_ms, nodes, nps);
+    }
     for(i = 0; i < pv_length; i++) {
         int from = pos_from[i];
         int to = pos_to[i];
@@ -237,7 +241,7 @@ static void process_command(char *command, state_t *state)
         fprintf(stdout, "option name Hash type spin default 64 min 1 max 1024\n");
         fprintf(stdout, "uciok\n");
     }
-    
+
     /* debug */
     else if(strncmp(command, "debug ", 6) == 0) {
         /* TODO */
@@ -247,7 +251,7 @@ static void process_command(char *command, state_t *state)
     else if(strcmp(command, "isready\n") == 0) {
         fprintf(stdout, "readyok\n");
     }
-    
+
     /* setoption */
     else if(strncmp(command, "setoption name ", 15) == 0) {
         parse_option(state, command + 15);
@@ -277,12 +281,12 @@ static void process_command(char *command, state_t *state)
     else if(strcmp(command, "stop\n") == 0) {
         search_stop(state);
     }
-    
+
     /* ponderhit */
     else if(strcmp(command, "ponderhit\n") == 0) {
         /* TODO */
     }
-    
+
     /* quit */
     else if(strcmp(command, "quit\n") == 0) {
         state->flag_quit = 1;
@@ -330,7 +334,7 @@ int main(int argc, char **argv)
 
     /* Disable buffering for stdout */
     setbuf(stdout, NULL);
-    
+
     /* Create engine instance */
     ENGINE_create(&state.engine);
     ENGINE_register_search_output_cb(state.engine, &send_search_output);

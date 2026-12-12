@@ -15,7 +15,7 @@
 #define ENGINE_SEARCH_COMPLETED     2
 
 typedef struct engine_state engine_state_t;
-typedef void (*thinking_output_cb)(int ply, int score, int time_ms, unsigned int nodes, int pv_length, int *pos_from, int *pos_to, int *promotion_type);
+typedef void (*thinking_output_cb)(int ply, int score, int mate_score, int time_ms, unsigned int nodes, int pv_length, int *pos_from, int *pos_to, int *promotion_type);
 
 void ENGINE_create(engine_state_t **state);
 void ENGINE_destroy(engine_state_t *state);

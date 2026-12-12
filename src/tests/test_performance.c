@@ -15,21 +15,21 @@ int total_nodes = 0;
 void move(engine_state_t *engine, const char *move_white, const char *move_black)
 {
     int result, pos_from, pos_to, promotion_type;
-    
+
     ENGINE_search(engine, 1, 1000000, 0, DEPTH, &pos_from, &pos_to, &promotion_type);
-    
+
     if(move_white) {
         result = ENGINE_apply_move_san(engine, move_white);
         assert(result==0);
     }
-    
+
     if(move_black) {
         result = ENGINE_apply_move_san(engine, move_black);
         assert(result==0);
     }
 }
 
-void send_search_output(int ply, int score, int time_ms, unsigned int nodes, int pv_length, int *pos_from, int *pos_to, int *promotion_type)
+void send_search_output(int ply, int score, int mate_score, int time_ms, unsigned int nodes, int pv_length, int *pos_from, int *pos_to, int *promotion_type)
 {
     int from = pos_from[0];
     int to = pos_to[0];
@@ -60,7 +60,7 @@ int main()
     ENGINE_create(&engine);
     ENGINE_register_search_output_cb(engine, send_search_output);
     srand(0); /* Force opening book to always choose the same moves */
-    
+
     fprintf(stdout, "Score\t   Nodes\tMove\n");
     move(engine, "d4", "Nf6");
     move(engine, "c4", "e6");
@@ -91,7 +91,7 @@ int main()
     move(engine, "Bxe6", "Rdd8");
     move(engine, "Rc7", "d4");
     move(engine, "Bd7", NULL);
-    
+
     ENGINE_destroy(engine);
     fprintf(stdout, "\nSearched nodes: %d\n", total_nodes);
     return 0;
