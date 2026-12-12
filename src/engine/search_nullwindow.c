@@ -1,5 +1,6 @@
 #include <string.h>
 #include "search_nullwindow.h"
+#include "defines.h"
 #include "search.h"
 #include "eval.h"
 #include "moveorder.h"
@@ -57,6 +58,10 @@ static short SEARCH_move(const chess_state_t *state, search_state_t *search_stat
 short SEARCH_nullwindow(const chess_state_t *state, search_state_t *search_state, unsigned char depth, unsigned char ply, move_t *move, short beta)
 {
     *move = 0;
+    if(ply >= MAX_SEARCH_DEPTH) {
+        search_state->pv_table[MAX_SEARCH_DEPTH].size = 0;
+        return EVAL_evaluate_board(state);
+    }
     search_state->pv_table[ply].size = 0;
 
     /* Check if time is up */
@@ -70,8 +75,6 @@ short SEARCH_nullwindow(const chess_state_t *state, search_state_t *search_state
     if(search_state->abort_search) {
         return 0;
     }
-
-    if(ply > MAX_SEARCH_DEPTH) ply = MAX_SEARCH_DEPTH;
 
     /* We will query the transition table soon, time to prefetch */
     HASHTABLE_transition_prefetch(search_state->hashtable, state->hash);

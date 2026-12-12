@@ -31,7 +31,7 @@ typedef struct {
     move_t              killer_move[MAX_SEARCH_DEPTH+1][2];
     int                 history_heuristic[2][64][64];
     pv_line_t           pv;
-    pv_line_t           pv_table[MAX_SEARCH_DEPTH];
+    pv_line_t           pv_table[MAX_SEARCH_DEPTH+1];
 } search_state_t;
 
 move_t SEARCH_perform_search(const chess_state_t *s, search_state_t *search_state, short *score);
