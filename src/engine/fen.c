@@ -13,7 +13,6 @@ int FEN_read(chess_state_t *state, const char *fen)
 
     /* Read positions of all pieces */
     while(!(rank == 0 && file > 7)) {
-        bitboard_t pos = BITBOARD_RANK_FILE(rank, file);
         c = fen[i++];
 
         if(c >= '1' && c <= '8') {
@@ -41,6 +40,7 @@ int FEN_read(chess_state_t *state, const char *fen)
             else if(c == 'k') bitboard_number = BLACK_PIECES + KING;
             else { return 0; }
 
+            bitboard_t pos = BITBOARD_RANK_FILE(rank, file);
             state->bitboard[bitboard_number] |= pos;
             file++;
         }
