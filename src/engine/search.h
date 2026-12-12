@@ -7,8 +7,9 @@
 #include "history.h"
 #include "engine.h"
 
-#define SEARCH_MIN_RESULT(depth) (-1000-((short)depth))
-#define SEARCH_MAX_RESULT(depth) (1000+((short)depth))
+#define SEARCH_MAX_RESULT(ply) (10000-((short)ply))
+#define SEARCH_MIN_RESULT(ply) (-SEARCH_MAX_RESULT(ply))
+#define SEARCH_MATE_THRESHOLD  (10000-2*MAX_SEARCH_DEPTH)
 
 #define SEARCH_ITERATIONS_BETWEEN_CLOCK_CHECK 2048
 

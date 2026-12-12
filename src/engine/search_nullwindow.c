@@ -1,14 +1,15 @@
 #include <string.h>
 #include "search_nullwindow.h"
 #include "defines.h"
+#include "hashtable.h"
 #include "search.h"
 #include "eval.h"
 #include "moveorder.h"
 #include "clock.h"
 #include "see.h"
 
-static inline short SEARCH_transpositiontable_retrieve(const hashtable_t *hashtable, const bitboard_t hash, const unsigned char depth, short beta, move_t *best_move, int *cutoff);
-static inline void SEARCH_transpositiontable_store(hashtable_t *hashtable, const bitboard_t hash, const unsigned char depth, const short best_score, move_t best_move, const short beta);
+static inline short SEARCH_transpositiontable_retrieve(const hashtable_t *hashtable, const bitboard_t hash, const unsigned char depth, const unsigned char ply, short beta, move_t *best_move, int *cutoff);
+static inline void SEARCH_transpositiontable_store(hashtable_t *hashtable, const bitboard_t hash, const unsigned char depth, const unsigned char ply, short best_score, move_t best_move, const short beta);
 
 static short SEARCH_move(const chess_state_t *state, search_state_t *search_state, unsigned char depth, unsigned char ply, move_t move, int move_number, int do_futility_pruning, int num_checkers, short best_score, short beta)
 {
@@ -90,12 +91,12 @@ short SEARCH_nullwindow(const chess_state_t *state, search_state_t *search_state
 
     /* Quiescence search */
     if(depth == 0) {
-        return SEARCH_nullwindow_quiescence(state, search_state, beta);
+        return SEARCH_nullwindow_quiescence(state, search_state, ply, beta);
     }
 
     /* Query the transposition table */
     int cutoff = 0;
-    short ttable_score = SEARCH_transpositiontable_retrieve(search_state->hashtable, state->hash, depth, beta, move, &cutoff);
+    short ttable_score = SEARCH_transpositiontable_retrieve(search_state->hashtable, state->hash, depth, ply, beta, move, &cutoff);
     if(cutoff && ply > 0) {
         return ttable_score;
     }
@@ -103,14 +104,14 @@ short SEARCH_nullwindow(const chess_state_t *state, search_state_t *search_state
     short static_eval = EVAL_evaluate_board(state);
 
     /* Reverse futility pruning */
-    if(ply > 0 && depth <= 4 && !num_checkers && beta > SEARCH_MIN_RESULT(0) && beta < SEARCH_MAX_RESULT(0)) {
+    if(ply > 0 && depth <= 4 && !num_checkers && beta > -SEARCH_MATE_THRESHOLD && beta < SEARCH_MATE_THRESHOLD) {
         short eval = static_eval - 15 * depth;
         if(eval > beta) {
             return eval;
         }
     }
 
-    short best_score = SEARCH_MIN_RESULT(depth);
+    short best_score = SEARCH_MIN_RESULT(ply);
 
     /* Null move pruning */
     if(ply > 0 && depth >= 3 && state->last_move && !num_checkers && !STATE_risk_zugzwang(state) && static_eval >= beta) {
@@ -184,7 +185,7 @@ short SEARCH_nullwindow(const chess_state_t *state, search_state_t *search_state
 
     /* Store the result in the transposition table */
     if(!search_state->abort_search) {
-        SEARCH_transpositiontable_store(search_state->hashtable, state->hash, depth, best_score, *move, beta);
+        SEARCH_transpositiontable_store(search_state->hashtable, state->hash, depth, ply, best_score, *move, beta);
     }
 
     /* Return score */
@@ -192,7 +193,7 @@ short SEARCH_nullwindow(const chess_state_t *state, search_state_t *search_state
 }
 
 /* Alpha-Beta quiescence search with Nega Max and null-window */
-short SEARCH_nullwindow_quiescence(const chess_state_t *state, search_state_t *search_state, short beta)
+short SEARCH_nullwindow_quiescence(const chess_state_t *state, search_state_t *search_state, unsigned char ply, short beta)
 {
     int num_moves;
     int i;
@@ -205,7 +206,7 @@ short SEARCH_nullwindow_quiescence(const chess_state_t *state, search_state_t *s
     bitboard_t block_check, pinners, pinned;
     int num_checkers = STATE_checkers_and_pinners(state, &block_check, &pinners, &pinned);
 
-    if(num_checkers) best_score = SEARCH_MIN_RESULT(0);
+    if(num_checkers) best_score = SEARCH_MIN_RESULT(ply);
     else {
         /* Stand-pat */
         best_score = EVAL_evaluate_board(state);
@@ -237,7 +238,7 @@ short SEARCH_nullwindow_quiescence(const chess_state_t *state, search_state_t *s
         next_state = *state;
         STATE_apply_move(&next_state, moves[i]);
 
-        score = -SEARCH_nullwindow_quiescence(&next_state, search_state, -beta+1);
+        score = -SEARCH_nullwindow_quiescence(&next_state, search_state, ply+1, -beta+1);
         if(score > best_score) {
             best_score = score;
             if(best_score >= beta) {
@@ -250,7 +251,7 @@ short SEARCH_nullwindow_quiescence(const chess_state_t *state, search_state_t *s
     return best_score;
 }
 
-static inline short SEARCH_transpositiontable_retrieve(const hashtable_t *hashtable, const bitboard_t hash, const unsigned char depth, short beta, move_t *best_move, int *cutoff)
+static inline short SEARCH_transpositiontable_retrieve(const hashtable_t *hashtable, const bitboard_t hash, const unsigned char depth, const unsigned char ply, short beta, move_t *best_move, int *cutoff)
 {
     transposition_entry_t *ttentry = HASHTABLE_transition_retrieve(hashtable, hash);
     if(ttentry) {
@@ -258,17 +259,17 @@ static inline short SEARCH_transpositiontable_retrieve(const hashtable_t *hashta
 
         if(ttentry->depth >= depth) {
             short score = ttentry->score;
+            if(score <= -SEARCH_MATE_THRESHOLD) score += ply;
+            else if(score >= SEARCH_MATE_THRESHOLD) score -= ply;
             if((ttentry->type_and_age & TTABLE_TYPE_MASK) == TTABLE_TYPE_UPPER_BOUND) {
                 if(score < beta) {
-                    short min = SEARCH_MIN_RESULT(0);
                     *cutoff = 1;
-                    return (score <= min) ? score + ttentry->depth - depth : score;
+                    return score;
                 }
             } else { /* TTABLE_TYPE_LOWER_BOUND */
                 if(score >= beta) {
-                    short max = SEARCH_MAX_RESULT(0);
                     *cutoff = 1;
-                    return (score >= max) ? score - ttentry->depth + depth : score;
+                    return score;
                 }
             }
         }
@@ -279,11 +280,10 @@ static inline short SEARCH_transpositiontable_retrieve(const hashtable_t *hashta
     return 0;
 }
 
-static inline void SEARCH_transpositiontable_store(hashtable_t *hashtable, const bitboard_t hash, const unsigned char depth, const short best_score, move_t best_move, const short beta)
+static inline void SEARCH_transpositiontable_store(hashtable_t *hashtable, const bitboard_t hash, const unsigned char depth, const unsigned char ply, short best_score, move_t best_move, const short beta)
 {
-    if(best_score < beta) {
-        HASHTABLE_transition_store(hashtable, hash, depth, TTABLE_TYPE_UPPER_BOUND, best_score, best_move);
-    } else {
-        HASHTABLE_transition_store(hashtable, hash, depth, TTABLE_TYPE_LOWER_BOUND, best_score, best_move);
-    }
+    unsigned char type = best_score < beta ? TTABLE_TYPE_UPPER_BOUND : TTABLE_TYPE_LOWER_BOUND;
+    if(best_score <= -SEARCH_MATE_THRESHOLD) best_score -= ply;
+    else if(best_score >= SEARCH_MATE_THRESHOLD) best_score += ply;
+    HASHTABLE_transition_store(hashtable, hash, depth, type, best_score, best_move);
 }
