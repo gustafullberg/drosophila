@@ -93,16 +93,14 @@ short SEARCH_nullwindow(const chess_state_t *state, search_state_t *search_state
     /* Query the transposition table */
     int cutoff = 0;
     short ttable_score = SEARCH_transpositiontable_retrieve(search_state->hashtable, state->hash, depth, beta, move, &cutoff);
-    if(cutoff) {
-        if(*move || state->last_move) {
-            return ttable_score;
-        }
+    if(cutoff && ply > 0) {
+        return ttable_score;
     }
 
     short static_eval = EVAL_evaluate_board(state);
 
     /* Reverse futility pruning */
-    if(depth <= 4 && !num_checkers && beta > SEARCH_MIN_RESULT(0) && beta < SEARCH_MAX_RESULT(0)) {
+    if(ply > 0 && depth <= 4 && !num_checkers && beta > SEARCH_MIN_RESULT(0) && beta < SEARCH_MAX_RESULT(0)) {
         short eval = static_eval - 15 * depth;
         if(eval > beta) {
             return eval;
@@ -112,14 +110,14 @@ short SEARCH_nullwindow(const chess_state_t *state, search_state_t *search_state
     short best_score = SEARCH_MIN_RESULT(depth);
 
     /* Null move pruning */
-    if(depth >= 3 && state->last_move && !num_checkers && !STATE_risk_zugzwang(state) && static_eval >= beta) {
+    if(ply > 0 && depth >= 3 && state->last_move && !num_checkers && !STATE_risk_zugzwang(state) && static_eval >= beta) {
         unsigned char R_plus_1 = ((depth > 5) ? 4 : 3);
         chess_state_t next_state = *state;
         STATE_apply_move(&next_state, 0);
         move_t next_move;
         short score = -SEARCH_nullwindow(&next_state, search_state, depth-R_plus_1, ply+1, &next_move, -beta+1);
         if(score >= beta) {
-            best_score = beta;
+            return beta;
         }
     }
 
