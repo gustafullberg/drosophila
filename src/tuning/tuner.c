@@ -3,15 +3,11 @@
 #include <string.h>
 #include <math.h>
 #include "bitboard.h"
-#include "defines.h"
 #include "engine.h"
 #include "state.h"
 #include "search.h"
-#include "thread.h"
 #include "eval.h"
 #include "fen.h"
-
-#define NUM_THREADS 16
 
 typedef struct {
     float target;
@@ -209,7 +205,7 @@ void parse_pgn(FILE *f, dataset_t *data_train, dataset_t *data_validation) {
     fread(buf, 1, file_size, f);
     fclose(f);
     buf[file_size] = '\0';
-    
+
     engine_state_t *engine;
     ENGINE_create(&engine);
 
@@ -327,7 +323,16 @@ void parse_fen(FILE *f, dataset_t *data_train, dataset_t *data_validation) {
             exit(1);
         }
 
-        float result = (line[read - 5] - '0') + 0.1f * (line[read - 3] - '0');
+        float result;
+        sscanf(strchr(line, '[') + 1, "%f", &result);
+        float target = state.player == 0 ? result : 1.0f - result;
+
+        float eval;
+        if(sscanf(strchr(line, ']') + 1, "%f", &eval) == 1) {
+            eval = state.player == 0 ? eval : -eval;
+            float eval_prob = 1.0 / (1.0 + exp(-eval / 290.0));
+            target = 0.8 * target + 0.2 * eval_prob;
+        }
 
         eval_trace_t trace;
         short trace_score = EVAL_evaluate_board_trace(&state, &trace);
@@ -342,8 +347,6 @@ void parse_fen(FILE *f, dataset_t *data_train, dataset_t *data_validation) {
             fprintf(stderr, "Trace mismatch! eval=%d dot=%f\n", trace_score, dot);
             exit(1);
         }
-
-        float target = state.player == 0 ? result : 1.0f - result;
 
         dataset_t *d = counter % 10 == 0 ? data_validation : data_train;
         dataset_add(d, &trace, target);
