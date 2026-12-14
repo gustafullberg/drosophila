@@ -22,7 +22,7 @@ static short SEARCH_move(const chess_state_t *state, search_state_t *search_stat
 
     /* Futility pruning */
     if(do_futility_pruning) {
-        if(move_number > 1 && !MOVE_IS_CAPTURE_OR_PROMOTION(move) && !SEARCH_is_check(&next_state, next_state.player)) {
+        if(move_number > 1 && !MOVE_IS_CAPTURE_OR_PROMOTION(move) && best_score > -SEARCH_MATE_THRESHOLD && !SEARCH_is_check(&next_state, next_state.player)) {
             return best_score;
         }
     }
@@ -133,7 +133,7 @@ short SEARCH_nullwindow(const chess_state_t *state, search_state_t *search_state
 
         /* Check if node is eligible for futility pruning */
         int do_futility_pruning = 0;
-        if(depth <= 3 && !num_checkers) {
+        if(ply > 0 && depth <= 3 && !num_checkers) {
             const int margin[4] = { 0, 20, 25, 30 };
             if(beta > static_eval + margin[depth]) {
                 do_futility_pruning = 1;
