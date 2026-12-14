@@ -397,6 +397,7 @@ void print_mob(char *name, int *mob, int size)
 
 void print_params()
 {
+    printf("#include \"eval.h\"\n\n");
     printf("eval_param_t param =\n{\n");
     printf("    .psq = {\n");
     print_psq("pawn_midgame", param.psq.pawn_midgame);

@@ -72,6 +72,8 @@ typedef struct {
     } positional;
 } eval_param_t;
 
+extern eval_param_t param;
+
 #define NUM_EVAL_PARAM (sizeof(eval_param_t) / sizeof(int))
 #define EVAL_MAX_TRACE_TERMS 256
 

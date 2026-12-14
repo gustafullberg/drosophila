@@ -9,6 +9,7 @@ set(files
     engine.h
     eval.c
     eval.h
+    eval_parameters.c
     fen.c
     fen.h
     hashtable.c
