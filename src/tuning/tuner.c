@@ -112,14 +112,19 @@ void train(const dataset_t *data_train, const dataset_t *data_validation) {
     double v[NUM_EVAL_PARAM] = {0};
     double grad[NUM_EVAL_PARAM];
 
-    /* Initialize from integer parameter. */
+#if 0
+    /* Initialize from integer parameters */
     {
         const int *p = (const int*)&param;
         for(int i = 0; i < NUM_EVAL_PARAM; i++) w[i] = p[i];
     }
-
     double K = find_k(data_validation, w);
+#else
+    /* Initialize with fixed K and zeroed parameters */
+    double K = 0.031416;
     memset(w, 0, sizeof(w));
+#endif
+
     double best_val = eval_loss(data_validation, w, K);
     memcpy(best_w, w, sizeof(w));
     fprintf(stderr, "K = %f, initial train = %f, initial validation = %f\n", K, eval_loss(data_train, w, K), best_val);
