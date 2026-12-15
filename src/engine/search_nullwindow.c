@@ -28,7 +28,7 @@ static short SEARCH_move(const chess_state_t *state, search_state_t *search_stat
     }
 
     HISTORY_push(search_state->history, next_state.hash);
-    if(HISTORY_is_repetition(search_state->history, next_state.halfmove_clock) || EVAL_draw(&next_state)) {
+    if(HISTORY_is_repetition(search_state->history, next_state.halfmove_clock, ply+1) || EVAL_draw(&next_state)) {
         /* Draw detected */
         score = 0;
         search_state->pv_table[ply+1].size = 0;
