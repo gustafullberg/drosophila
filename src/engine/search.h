@@ -21,7 +21,7 @@ typedef struct {
 typedef struct {
     hashtable_t         *hashtable;
     history_t           *history;
-    int                 abort_search;
+    _Atomic int         abort_search;
     int                 next_clock_check;
     int                 check_time;
     int64_t             start_time_ms;
