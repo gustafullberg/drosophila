@@ -183,7 +183,7 @@ void train(const dataset_t *data_train, const dataset_t *data_validation) {
             best_val = val_loss;
             memcpy(best_w, w, sizeof(w));
         }
-        fprintf(stderr, "Epoch %d, train = %f, validation = %f, best validation = %f, learning rate = %f\n", epoch, train_loss, val_loss, best_val, lr);
+        fprintf(stderr, "Epoch %d, train = %f, validation = %f, best validation = %f, learning rate = %f\r", epoch, train_loss, val_loss, best_val, lr);
     }
 
     /* Round weights back to integers. */
@@ -195,7 +195,7 @@ void train(const dataset_t *data_train, const dataset_t *data_validation) {
            w_rounded[i] = p[i];
        }
 
-       fprintf(stderr, "Quantized weight validation loss %f\n", eval_loss(data_validation, w_rounded, K));
+       fprintf(stderr, "\nQuantized weight validation loss %f\n", eval_loss(data_validation, w_rounded, K));
     }
 }
 

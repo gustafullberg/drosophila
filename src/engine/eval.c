@@ -59,7 +59,10 @@ static inline int EVAL_score_scaling(const chess_state_t *s, short score, short 
             return 128;
         }
     }
-    return 256;
+
+    /* Encourage trading pieces if in a winning position */
+    int num_pieces = BITBOARD_count_bits(s->bitboard[OCCUPIED] ^ (s->bitboard[NUM_TYPES*WHITE+PAWN] | s->bitboard[NUM_TYPES*BLACK+PAWN])) - 2;
+    return 256 + 32 - (64 * num_pieces + 32) / 14;
 }
 
 static inline void EVAL_pawn_types(const chess_state_t *s, bitboard_t attack[NUM_COLORS], bitboard_t *passedPawns, bitboard_t *isolatedPawns)
