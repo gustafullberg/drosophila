@@ -1,5 +1,7 @@
 #include "eval.h"
 #include <stddef.h>
+#include "bitboard.h"
+#include "defines.h"
 #include "movegen.h"
 
 const int pawn_passed_scaling[8] = { 0, 13, 28, 63, 115, 177, 255, 0 };
@@ -11,6 +13,7 @@ typedef struct {
     float c_e[NUM_EVAL_PARAM];
     int base_score;
     int game_progress;
+    int scaling;
 } trace_accum_t;
 
 #define PARAM_INDEX(field) ((short)(offsetof(eval_param_t, field) / sizeof(int)))
@@ -30,6 +33,33 @@ static int EVAL_game_progress(short material[2])
     } else {
         return 256 * (sum_material - m_lo) / (m_hi - m_lo);
     }
+}
+
+static inline int EVAL_score_scaling(const chess_state_t *s, short score, short material_score[2])
+{
+    int leading_side = score >= 0 ? s->player : s->player^1;
+    int diff = material_score[leading_side] - material_score[leading_side^1];
+    bitboard_t pawns = s->bitboard[NUM_TYPES*leading_side + PAWN];
+    const bitboard_t *winner = &s->bitboard[NUM_TYPES*leading_side];
+    const bitboard_t *loser = &s->bitboard[NUM_TYPES*(leading_side^1)];
+    if(diff <= BISHOP_VALUE + BISHOP_PAIR && pawns == 0) {
+        /* Winning side has no pawns and is at most one minor piece up */
+        return 32;
+    } else if(diff == 2 * KNIGHT_VALUE && pawns == 0) {
+        if(winner[ALL] == (winner[KING] | winner[KNIGHT]) && loser[ALL] == loser[KING]) {
+            /* KNN vs K */
+            return 0;
+        }
+    } else if(winner[BISHOP] && loser[BISHOP] &&
+              winner[ALL] == (winner[KING] | winner[BISHOP] | winner[PAWN]) &&
+              (loser[ALL] == (loser[KING] | loser[BISHOP] | loser[PAWN]))) {
+        if(!((winner[BISHOP] & BITBOARD_WHITE_SQ) && (loser[BISHOP] & BITBOARD_WHITE_SQ)) &&
+           !((winner[BISHOP] & BITBOARD_BLACK_SQ) && (loser[BISHOP] & BITBOARD_BLACK_SQ))) {
+            /* Opposite bishops */
+            return 128;
+        }
+    }
+    return 256;
 }
 
 static inline void EVAL_pawn_types(const chess_state_t *s, bitboard_t attack[NUM_COLORS], bitboard_t *passedPawns, bitboard_t *isolatedPawns)
@@ -405,6 +435,10 @@ static inline short EVAL_evaluate_board_impl(const chess_state_t *s, trace_accum
     score += param.positional.tempo;
     if(acc) acc->c[PARAM_INDEX(positional.tempo)] += sign[s->player];
 
+    int scaling = EVAL_score_scaling(s, score, material_score);
+    if(acc) acc->scaling = scaling;
+    score = score * scaling / 256;
+    
     return score;
 }
 
@@ -488,15 +522,16 @@ short EVAL_evaluate_board_trace(const chess_state_t *s, eval_trace_t *trace) {
     trace_accum_t acc = {0};
     double score = EVAL_evaluate_board_impl(s, &acc);
 
-    float phase = acc.game_progress / 256.0f;
+    float progress = acc.game_progress / 256.0f;
+    float scaling = acc.scaling / 256.0f;
     float player = (float)sign[s->player];
 
-    trace->base_score = player * (double)acc.base_score;
+    trace->base_score = player * scaling * (double)acc.base_score;
     trace->num_terms = 0;
 
     for(int i = 0; i < NUM_EVAL_PARAM; ++i) {
         if(acc.c[i] == 0 && acc.c_o[i] == 0 && acc.c_e[i] == 0) continue;
-        double coeff = player * (acc.c[i] + phase * acc.c_o[i] + (1.0 - phase) * acc.c_e[i]);
+        double coeff = player * scaling * (acc.c[i] + progress * acc.c_o[i] + (1.0 - progress) * acc.c_e[i]);
         if(coeff != 0.0) {
             trace->terms[trace->num_terms].idx = i;
             trace->terms[trace->num_terms].coeff = coeff;
