@@ -447,6 +447,10 @@ void print_params()
     printf("        .pawn_isolated_o               = %d,\n", param.positional.pawn_isolated_o);
     printf("        .pawn_isolated_e               = %d,\n", param.positional.pawn_isolated_e);
     printf("        .knight_reduction              = %d,\n", param.positional.knight_reduction);
+    printf("        .knight_outpost_o              = %d,\n", param.positional.knight_outpost_o);
+    printf("        .knight_outpost_e              = %d,\n", param.positional.knight_outpost_e);
+    printf("        .bishop_outpost_o              = %d,\n", param.positional.bishop_outpost_o);
+    printf("        .bishop_outpost_e              = %d,\n", param.positional.bishop_outpost_e);
     printf("        .rook_open_file_o              = %d,\n", param.positional.rook_open_file_o);
     printf("        .rook_open_file_e              = %d,\n", param.positional.rook_open_file_e);
     printf("        .rook_halfopen_file_o          = %d,\n", param.positional.rook_halfopen_file_o);

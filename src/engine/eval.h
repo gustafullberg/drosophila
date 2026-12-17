@@ -62,6 +62,10 @@ typedef struct {
         int pawn_isolated_o;
         int pawn_isolated_e;
         int knight_reduction;
+        int knight_outpost_o;
+        int knight_outpost_e;
+        int bishop_outpost_o;
+        int bishop_outpost_e;
         int rook_open_file_o;
         int rook_open_file_e;
         int rook_halfopen_file_o;

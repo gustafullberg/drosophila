@@ -65,7 +65,7 @@ static inline int EVAL_score_scaling(const chess_state_t *s, short score, short 
     return 256 + 32 - (64 * num_pieces + 32) / 14;
 }
 
-static inline void EVAL_pawn_types(const chess_state_t *s, bitboard_t attack[NUM_COLORS], bitboard_t *passedPawns, bitboard_t *isolatedPawns)
+static inline void EVAL_pawn_types(const chess_state_t *s, bitboard_t attack[NUM_COLORS], bitboard_t *passedPawns, bitboard_t *isolatedPawns, bitboard_t outpost[NUM_COLORS])
 {
     bitboard_t pawns[2];
     bitboard_t frontFill[2];
@@ -104,6 +104,9 @@ static inline void EVAL_pawn_types(const chess_state_t *s, bitboard_t attack[NUM
     /* Isolated pawns */
     *isolatedPawns = (pawns[WHITE] & ~attackFileFill[WHITE]) |
                      (pawns[BLACK] & ~attackFileFill[BLACK]);
+
+    outpost[WHITE] = attack[WHITE] & ~attackSpan[BLACK] & ~((BITBOARD_FILE<<0) | (BITBOARD_FILE<<7)) & ((BITBOARD_RANK << 8*3) | (BITBOARD_RANK << 8*4) | (BITBOARD_RANK << 8*5) | (BITBOARD_RANK << 8*6));
+    outpost[BLACK] = attack[BLACK] & ~attackSpan[WHITE] & ~((BITBOARD_FILE<<0) | (BITBOARD_FILE<<7)) & ((BITBOARD_RANK << 8*1) | (BITBOARD_RANK << 8*2) | (BITBOARD_RANK << 8*3) | (BITBOARD_RANK << 8*4));
 }
 
 static inline short EVAL_pawn_shield(const chess_state_t *s, trace_accum_t *acc)
@@ -157,8 +160,8 @@ static inline short EVAL_evaluate_board_impl(const chess_state_t *s, trace_accum
     rearmost_pawn[WHITE] = s->bitboard[WHITE_PIECES+PAWN] ? BITBOARD_GET_RANK(BITBOARD_find_bit(s->bitboard[WHITE_PIECES+PAWN])) : -1;
     rearmost_pawn[BLACK] = s->bitboard[BLACK_PIECES+PAWN] ? BITBOARD_GET_RANK(BITBOARD_find_bit_reversed(s->bitboard[BLACK_PIECES+PAWN])) : -1;
 
-    bitboard_t pawnAttacks[2], passedPawns, isolatedPawns;
-    EVAL_pawn_types(s, pawnAttacks, &passedPawns, &isolatedPawns);
+    bitboard_t pawnAttacks[2], passedPawns, isolatedPawns, outpost[2];
+    EVAL_pawn_types(s, pawnAttacks, &passedPawns, &isolatedPawns, outpost);
 
     /* Kings */
     int king_pos[NUM_COLORS];
@@ -265,6 +268,10 @@ static inline short EVAL_evaluate_board_impl(const chess_state_t *s, trace_accum
             int piece_mobility = BITBOARD_count_bits(mobility_moves);
             positional_score[color] += param.mobility.knight[piece_mobility];
             if(acc) acc->c[PARAM_INDEX(mobility.knight) + piece_mobility] += sign[color];
+            positional_score_o[color] += ((pos_bitboard & outpost[color]) != 0) * param.positional.knight_outpost_o;
+            if(acc) acc->c_o[PARAM_INDEX(positional.knight_outpost_o)] += sign[color] * ((pos_bitboard & outpost[color]) != 0);
+            positional_score_e[color] += ((pos_bitboard & outpost[color]) != 0) * param.positional.knight_outpost_e;
+            if(acc) acc->c_e[PARAM_INDEX(positional.knight_outpost_e)] += sign[color] * ((pos_bitboard & outpost[color]) != 0);
             positional_score_o[color] += (pos_bitboard & pawnAttacks[color]) ? param.positional.pawn_guards_minor : 0; /* Guarded by pawn */
             if(acc) acc->c_o[PARAM_INDEX(positional.pawn_guards_minor)] += (pos_bitboard & pawnAttacks[color]) ? sign[color] : 0;
             for(int type = PAWN; type <= QUEEN; type++) {
@@ -300,6 +307,10 @@ static inline short EVAL_evaluate_board_impl(const chess_state_t *s, trace_accum
             int piece_mobility = BITBOARD_count_bits(mobility_moves);
             positional_score[color] += param.mobility.bishop[piece_mobility];
             if(acc) acc->c[PARAM_INDEX(mobility.bishop) + piece_mobility] += sign[color];
+            positional_score_o[color] += ((pos_bitboard & outpost[color]) != 0) * param.positional.bishop_outpost_o;
+            if(acc) acc->c_o[PARAM_INDEX(positional.bishop_outpost_o)] += sign[color] * ((pos_bitboard & outpost[color]) != 0);
+            positional_score_e[color] += ((pos_bitboard & outpost[color]) != 0) * param.positional.bishop_outpost_e;
+            if(acc) acc->c_e[PARAM_INDEX(positional.bishop_outpost_e)] += sign[color] * ((pos_bitboard & outpost[color]) != 0);
             positional_score_o[color] += (pos_bitboard & pawnAttacks[color]) ? param.positional.pawn_guards_minor : 0; /* Guarded by pawn */
             if(acc) acc->c_o[PARAM_INDEX(positional.pawn_guards_minor)] += (pos_bitboard & pawnAttacks[color]) ? sign[color] : 0;
             for(int type = PAWN; type <= QUEEN; type++) {
