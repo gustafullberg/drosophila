@@ -10,6 +10,7 @@
 
 static inline short SEARCH_transpositiontable_retrieve(const hashtable_t *hashtable, const bitboard_t hash, const unsigned char depth, const unsigned char ply, short beta, move_t *best_move, int *cutoff);
 static inline void SEARCH_transpositiontable_store(hashtable_t *hashtable, const bitboard_t hash, const unsigned char depth, const unsigned char ply, short best_score, move_t best_move, const short beta);
+static inline short SEARCH_eval(const chess_state_t *state, search_state_t *search_state);
 
 static short SEARCH_move(const chess_state_t *state, search_state_t *search_state, unsigned char depth, unsigned char ply, move_t move, int move_number, int do_futility_pruning, int num_checkers, short best_score, short beta)
 {
@@ -61,7 +62,7 @@ short SEARCH_nullwindow(const chess_state_t *state, search_state_t *search_state
     *move = 0;
     if(ply >= MAX_SEARCH_DEPTH) {
         search_state->pv_table[MAX_SEARCH_DEPTH].size = 0;
-        return EVAL_evaluate_board(state);
+        return SEARCH_eval(state, search_state);
     }
     search_state->pv_table[ply].size = 0;
 
@@ -101,7 +102,7 @@ short SEARCH_nullwindow(const chess_state_t *state, search_state_t *search_state
         return ttable_score;
     }
 
-    short static_eval = EVAL_evaluate_board(state);
+    short static_eval = SEARCH_eval(state, search_state);
 
     /* Reverse futility pruning */
     if(ply > 0 && depth <= 4 && !num_checkers && beta > -SEARCH_MATE_THRESHOLD && beta < SEARCH_MATE_THRESHOLD) {
@@ -209,7 +210,7 @@ short SEARCH_nullwindow_quiescence(const chess_state_t *state, search_state_t *s
     if(num_checkers) best_score = SEARCH_MIN_RESULT(ply);
     else {
         /* Stand-pat */
-        best_score = EVAL_evaluate_board(state);
+        best_score = SEARCH_eval(state, search_state);
         search_state->num_nodes_searched++;
         if(best_score >= beta) {
             return best_score;
@@ -286,4 +287,24 @@ static inline void SEARCH_transpositiontable_store(hashtable_t *hashtable, const
     if(best_score <= -SEARCH_MATE_THRESHOLD) best_score -= ply;
     else if(best_score >= SEARCH_MATE_THRESHOLD) best_score += ply;
     HASHTABLE_transition_store(hashtable, hash, depth, type, best_score, best_move);
+}
+
+static inline short SEARCH_eval(const chess_state_t *state, search_state_t *search_state)
+{
+    const bitboard_t index_mask = ((bitboard_t)1 << 16) - 1;
+    const bitboard_t key_mask = ~index_mask;
+    const bitboard_t index = state->hash & index_mask;
+    const bitboard_t key = state->hash & key_mask;
+    const bitboard_t key_val = search_state->eval_cache[index];
+
+    if(state->halfmove_clock < 100 && (key_val & key_mask) == key) {
+        return key_val & index_mask;
+    }
+
+    short score = EVAL_evaluate_board(state);
+    if(state->halfmove_clock < 100) {
+        bitboard_t new_key_val = key | ((bitboard_t)score & index_mask);
+        search_state->eval_cache[index] = new_key_val;
+    }
+    return score;
 }

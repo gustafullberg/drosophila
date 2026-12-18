@@ -60,6 +60,7 @@ void ENGINE_new_game(engine_state_t *state) {
     HASHTABLE_reset(state->hashtable);
     memset(state->search_state.killer_move, 0, sizeof(state->search_state.killer_move));
     memset(state->search_state.history_heuristic, 0, sizeof(state->search_state.history_heuristic));
+    memset(state->search_state.eval_cache, 0, sizeof(state->search_state.eval_cache));
 }
 
 int ENGINE_apply_move(engine_state_t *state, const int pos_from, const int pos_to, const int promotion_type)
