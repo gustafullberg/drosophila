@@ -20,6 +20,7 @@ hashtable_t *HASHTABLE_create(const int size_mb)
     h->key_mask = num_entries - 1;
     h->key_mask ^= 3;
     h->age = 0;
+    h->num_entries = num_entries;
 
     memset(h->entries, 0, bytes);
     return h;
@@ -29,6 +30,11 @@ void HASHTABLE_destroy(hashtable_t *h)
 {
     free(h->entries);
     free(h);
+}
+
+void HASHTABLE_reset(hashtable_t *h)
+{
+    memset(h->entries, 0, h->num_entries * sizeof(transposition_entry_t));
 }
 
 void HASHTABLE_transition_store(hashtable_t *h, const bitboard_t hash, const unsigned char depth, const unsigned char type, const short score, const move_t best_move)

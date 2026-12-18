@@ -20,6 +20,7 @@ typedef void (*thinking_output_cb)(int ply, int score, int mate_score, int time_
 void ENGINE_create(engine_state_t **state);
 void ENGINE_destroy(engine_state_t *state);
 void ENGINE_reset(engine_state_t *state);
+void ENGINE_new_game(engine_state_t *state);
 int  ENGINE_apply_move(engine_state_t *state, const int pos_from, const int pos_to, const int promotion_type);
 int  ENGINE_apply_move_san(engine_state_t *state, const char *san);
 int  ENGINE_search(engine_state_t *state, const int moves_left_in_period, const int time_left_ms, const int time_incremental_ms, const unsigned char max_depth, int *pos_from, int *pos_to, int *promotion_type);

@@ -29,7 +29,6 @@ void HISTORY_reset(history_t *h)
 
 void HISTORY_reset_after_load(history_t *h, const chess_state_t *s)
 {
-    int i;
     h->idx = -1;
     HISTORY_push(h, s->hash);
 }

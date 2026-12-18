@@ -265,6 +265,7 @@ static void process_command(char *command, state_t *state)
     /* ucinewgame */
     else if(strcmp(command, "ucinewgame\n") == 0) {
         ENGINE_reset(state->engine);
+        ENGINE_new_game(state->engine);
     }
 
     /* position */

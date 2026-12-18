@@ -1,5 +1,5 @@
 #include <stdlib.h>
-#include <stdio.h>
+#include <string.h>
 #include "engine.h"
 #include "state.h"
 #include "hashtable.h"
@@ -9,8 +9,6 @@
 #include "san.h"
 #include "fen.h"
 #include "clock.h"
-#include "eval.h"
-#include "defines.h"
 
 struct engine_state {
     chess_state_t       *chess_state;
@@ -56,6 +54,12 @@ void ENGINE_reset(engine_state_t *state)
 {
     STATE_reset(state->chess_state);
     HISTORY_reset(state->history);
+}
+
+void ENGINE_new_game(engine_state_t *state) {
+    HASHTABLE_reset(state->hashtable);
+    memset(state->search_state.killer_move, 0, sizeof(state->search_state.killer_move));
+    memset(state->search_state.history_heuristic, 0, sizeof(state->search_state.history_heuristic));
 }
 
 int ENGINE_apply_move(engine_state_t *state, const int pos_from, const int pos_to, const int promotion_type)
