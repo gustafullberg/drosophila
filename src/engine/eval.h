@@ -43,10 +43,10 @@ typedef struct {
         int rook[5];
     } threat;
     struct {
-        int knight[8];
-        int bishop[8];
-        int rook[8];
-        int queen[8];
+        int knight[32];
+        int bishop[32];
+        int rook[32];
+        int queen[32];
     } pressure;
     struct {
         int pawn_guards_minor;

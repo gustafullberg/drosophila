@@ -182,7 +182,7 @@ static inline short EVAL_evaluate_board_impl(const chess_state_t *s, trace_accum
         bitboard_t diagonal_sliders = own[BISHOP] | own[QUEEN];
         bitboard_t straight_sliders = own[ROOK] | own[QUEEN];
         int num_king_attackers = 0;
-        int king_pressure = 0;
+        int king_pressure[4] = {0, 0, 0, 0};
         short kp_idx[16];
 
         /* Pawns */
@@ -280,8 +280,10 @@ static inline short EVAL_evaluate_board_impl(const chess_state_t *s, trace_accum
             }
             if(mobility_moves & king_zone[color^1]) {
                 int d = (int)distance[king_pos[color^1]][pos];
-                king_pressure += param.pressure.knight[d];
-                if(acc) kp_idx[num_king_attackers] = PARAM_INDEX(pressure.knight) + d;
+                for(int k = 0; k < 4; k++) {
+                    king_pressure[k] += param.pressure.knight[4*d+k];
+                }
+                if(acc) kp_idx[num_king_attackers] = PARAM_INDEX(pressure.knight) + 4*d;
                 ++num_king_attackers;
             }
             pieces ^= pos_bitboard;
@@ -319,8 +321,10 @@ static inline short EVAL_evaluate_board_impl(const chess_state_t *s, trace_accum
             }
             if(mobility_moves & king_zone[color^1]) {
                 int d = (int)distance[king_pos[color^1]][pos];
-                king_pressure += param.pressure.bishop[d];
-                if(acc) kp_idx[num_king_attackers] = PARAM_INDEX(pressure.bishop) + d;
+                for(int k = 0; k < 4; k++) {
+                    king_pressure[k] += param.pressure.bishop[4*d+k];
+                }
+                if(acc) kp_idx[num_king_attackers] = PARAM_INDEX(pressure.bishop) + 4*d;
                 ++num_king_attackers;
             }
             pieces ^= pos_bitboard;
@@ -350,8 +354,10 @@ static inline short EVAL_evaluate_board_impl(const chess_state_t *s, trace_accum
             }
             if(mobility_moves & king_zone[color^1]) {
                 int d = (int)distance[king_pos[color^1]][pos];
-                king_pressure += param.pressure.rook[d];
-                if(acc) kp_idx[num_king_attackers] = PARAM_INDEX(pressure.rook) + d;
+                for(int k = 0; k < 4; k++) {
+                    king_pressure[k] += param.pressure.rook[4*d+k];
+                }
+                if(acc) kp_idx[num_king_attackers] = PARAM_INDEX(pressure.rook) + 4*d;
                 ++num_king_attackers;
             }
 
@@ -404,8 +410,10 @@ static inline short EVAL_evaluate_board_impl(const chess_state_t *s, trace_accum
             if(acc) acc->c_e[PARAM_INDEX(mobility.queen_e) + piece_mobility] += sign[color];
             if(mobility_moves & king_zone[color^1]) {
                 int d = (int)distance[king_pos[color^1]][pos];
-                king_pressure += param.pressure.queen[d];
-                if(acc) kp_idx[num_king_attackers] = PARAM_INDEX(pressure.queen) + d;
+                for(int k = 0; k < 4; k++) {
+                    king_pressure[k] += param.pressure.queen[4*d+k];
+                }
+                if(acc) kp_idx[num_king_attackers] = PARAM_INDEX(pressure.queen) + 4*d;
                 ++num_king_attackers;
             }
             pieces ^= BITBOARD_POSITION(pos);
@@ -418,11 +426,13 @@ static inline short EVAL_evaluate_board_impl(const chess_state_t *s, trace_accum
         if(acc) acc->c_e[PARAM_INDEX(psq.king_endgame) + (king_pos[color]^pos_mask)] += sign[color];
 
         int num_king_attackers_clamped = num_king_attackers > 4 ? 4 : num_king_attackers;
-        positional_score_o[color] += (king_pressure * pressure_scaling_midgame[num_king_attackers_clamped]) >> 4;
+        if(num_king_attackers_clamped > 0) positional_score_o[color] += king_pressure[num_king_attackers_clamped-1];
+
         if(acc && num_king_attackers > 0) {
-            float scale = (pressure_scaling_midgame[num_king_attackers_clamped] / 16.0f) * sign[color];
+            float scale = sign[color];
             for(int i = 0; i < num_king_attackers; i++) {
-                acc->c_o[kp_idx[i]] += scale;
+                acc->c_o[kp_idx[i] + num_king_attackers_clamped - 1] += scale;
+                int *p = (int*)&param;
             }
         }
     }
@@ -452,7 +462,7 @@ static inline short EVAL_evaluate_board_impl(const chess_state_t *s, trace_accum
     int scaling = EVAL_score_scaling(s, score, material_score);
     if(acc) acc->scaling = scaling;
     score = score * scaling / 256;
-    
+
     return score;
 }
 
