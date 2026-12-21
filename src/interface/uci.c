@@ -48,7 +48,9 @@ void search_stop(state_t *state)
 /* Send a move to GUI */
 void send_move(int pos_from, int pos_to, int promotion_type)
 {
-    if(promotion_type) {
+    if(pos_from == 0 && pos_to == 0) {
+        fprintf(stdout, "bestmove 0000\n");
+    } else if(promotion_type) {
         char pt = 0;
         if(promotion_type == 1) pt = 'n';
         else if(promotion_type == 2) pt = 'b';
@@ -68,7 +70,7 @@ void send_search_output(int ply, int score, int mate_score, int time_ms, unsigne
     uint64_t nps = nodes;
     if(time_ms) nps = 1000 * nps / time_ms;
 
-    if(mate_score) {
+    if(mate_score != ENGINE_NO_MATE) {
         fprintf(stdout, "info depth %d score mate %d time %d nodes %d nps %ld pv", ply, mate_score, time_ms, nodes, nps);
     } else {
         fprintf(stdout, "info depth %d score cp %d time %d nodes %d nps %ld pv", ply, score, time_ms, nodes, nps);
@@ -78,7 +80,9 @@ void send_search_output(int ply, int score, int mate_score, int time_ms, unsigne
         int to = pos_to[i];
         int promotion = promotion_type[i];
 
-        if(promotion) {
+        if(from == 0 && to == 0) {
+            fprintf(stdout, " 0000");
+        } else if(promotion) {
             char pt = 0;
             if(promotion == 1) pt = 'n';
             else if(promotion == 2) pt = 'b';

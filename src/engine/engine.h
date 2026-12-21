@@ -14,6 +14,8 @@
 #define ENGINE_SEARCH_RUNNING       1
 #define ENGINE_SEARCH_COMPLETED     2
 
+#define ENGINE_NO_MATE              INT32_MAX
+
 typedef struct engine_state engine_state_t;
 typedef void (*thinking_output_cb)(int ply, int score, int mate_score, int time_ms, unsigned int nodes, int pv_length, int *pos_from, int *pos_to, int *promotion_type);
 

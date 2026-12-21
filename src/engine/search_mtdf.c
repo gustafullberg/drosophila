@@ -1,5 +1,7 @@
+#include <stdint.h>
 #include <string.h>
 #include "search_mtdf.h"
+#include "engine.h"
 #include "hashtable.h"
 #include "search_nullwindow.h"
 #include "search.h"
@@ -105,7 +107,7 @@ short SEARCH_mtdf_iterative(const chess_state_t *s, search_state_t *search_state
                 pos_to[i] = MOVE_GET_POS_TO(pv_move);
                 promotion_type[i] = MOVE_PROMOTION_TYPE(pv_move);
             }
-            int mate_score = 0;
+            int mate_score = ENGINE_NO_MATE;
             if(results[depth] <= -SEARCH_MATE_THRESHOLD) mate_score = (SEARCH_MIN_RESULT(0) - results[depth] - 1) / 2;
             else if(results[depth] >= SEARCH_MATE_THRESHOLD) mate_score = (SEARCH_MAX_RESULT(0) - results[depth] + 1) / 2;
             (*search_state->think_cb)(depth, 5 * (int)results[depth], mate_score, (int)time_passed_ms, search_state->num_nodes_searched, pv_length, pos_from, pos_to, promotion_type);
