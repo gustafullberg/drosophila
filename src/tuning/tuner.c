@@ -176,7 +176,7 @@ void train(const dataset_t *data_train, const dataset_t *data_validation) {
             w[i] -= lr * m_hat / (sqrt(v_hat) + eps);
         }
 
-        lr *= 0.995;
+        lr *= 0.9995;
 
         double val_loss = eval_loss(data_validation, w, K);
         if(val_loss < best_val) {
